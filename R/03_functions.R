@@ -469,6 +469,28 @@ woodland_index_species_members <- list(
   MATURE_INDEX = c("SF", "RT", "MT", "ST", "WO")
 )
 
+reliability_badge_colours <- c(
+  Higher = "#2e7d32", Moderate = "#b26a00", Lower = "#8a3b3b", Mixed = "#5f6b76"
+)
+
+# Small coloured pill (HTML string) giving the model's spatial cross-validation
+# reliability; "Mixed" for the grouped indices.
+reliability_badge <- function(species_code) {
+  level <- if (species_code %in% names(woodland_index_species_members)) {
+    "Mixed"
+  } else {
+    model_cv_performance$reliability[model_cv_performance$species == species_code]
+  }
+  if (length(level) != 1) return("")
+
+  paste0(
+    "<span style='display:inline-block;padding:1px 8px;border-radius:10px;",
+    "font-size:11px;font-weight:600;color:#fff;background:",
+    reliability_badge_colours[[level]], ";'>Model reliability: ", level,
+    "</span>"
+  )
+}
+
 model_reliability_note <- function(species_code) {
   if (species_code %in% names(woodland_index_species_members)) {
     members <- woodland_index_species_members[[species_code]]
@@ -478,8 +500,8 @@ model_reliability_note <- function(species_code) {
 
     return(tags$p(
       class = "form-text",
-      tags$strong("Model reliability: "),
-      "this index combines ", length(members), " species whose models differ ",
+      HTML(reliability_badge(species_code)), " This index combines ",
+      length(members), " species whose models differ ",
       "in how well they predict new regions.",
       if (length(lower) > 0) {
         paste0(
@@ -506,10 +528,10 @@ model_reliability_note <- function(species_code) {
 
   tags$p(
     class = "form-text",
-    tags$strong("Model reliability: "), row$reliability, " (spatial ",
+    HTML(reliability_badge(species_code)), " Spatial ",
     "cross-validation R\u00b2 = ", formatC(row$cv_r2, format = "f", digits = 2),
     ", Spearman \u03c1 = ", formatC(row$cv_spearman, format = "f", digits = 2),
-    "). ", advice
+    ". ", advice
   )
 }
 

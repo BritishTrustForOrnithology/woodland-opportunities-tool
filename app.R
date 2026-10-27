@@ -1947,7 +1947,10 @@ server <- function(input, output, session) {
     )
 
     species_label <- lyr$summary$species_name[[1]]
-    legend_title <- absolute_change_legend_title(species_label)
+    legend_title <- paste0(
+      absolute_change_legend_title(species_label), "<br>",
+      reliability_badge(input$management_species)
+    )
 
     leafletProxy("management_map", session) |>
       clearGroup("Prediction") |>
