@@ -350,307 +350,6 @@ ui <- fluidPage(
   ),
 
   nav_panel(
-    "Case studies",
-    tags$p(
-      class = "tab-intro",
-      "Two worked examples of the questions the tool can answer and the ",
-      "tabs and settings to use. The figures quoted are read directly from ",
-      "the tool's data. They are central estimates for hypothetical ",
-      "scenarios, so use them to compare places and options rather than as ",
-      "forecasts."
-    ),
-    navset_pill(
-      id = "case_study_tabs",
-
-      nav_panel(
-        "Willow Warbler",
-        layout_columns(
-          card(
-            card_header(tags$strong("The question")),
-            card_body(
-              tags$p(
-                "Willow Warbler has declined in southern England while ",
-                "increasing in Scotland, a contrast linked more strongly to ",
-                "breeding-ground temperature than to habitat change (Martay ",
-                "et al., 2023). It favours young, shrubby, open-canopy ",
-                "woodland rather than tall, closed woodland (Bellamy et al., ",
-                "2009)."
-              ),
-              tags$p(
-                tags$strong(
-                  "Could creating shrub-stage woodland offset the predicted ",
-                  "climate decline in the south, and how does that compare ",
-                  "with other woodland types?"
-                )
-              )
-            )
-          ),
-          card(
-            card_header(tags$strong("How to explore it in the tool")),
-            card_body(
-              tags$ol(
-                tags$li(
-                  "On ", tags$strong("Climate baselines"), ", choose Willow ",
-                  "Warbler and compare the current and 2061–2080 maps, ",
-                  "then the relative change map. Red marks predicted ",
-                  "increases and blue decreases."
-                ),
-                tags$li(
-                  "On ", tags$strong("Woodland expansion"), ", keep Willow ",
-                  "Warbler and the 2061–2080 climate, then step through ",
-                  "the four scenarios. Compare ",
-                  tags$em("Low-canopy young woodland"), " (shrub stage) ",
-                  "with ", tags$em("Structurally complex woodland"),
-                  " (ancient-type)."
-                ),
-                tags$li(
-                  "Open ", tags$strong("Custom area"), " and draw one area in ",
-                  "the south and one in the north. Select both climate ",
-                  "periods and the scenarios, then generate predictions to ",
-                  "compare them side by side."
-                ),
-                tags$li(
-                  "Check the ", tags$strong("Limitations"), " panel before ",
-                  "drawing conclusions. Willow Warbler is the best-performing ",
-                  "species in the spatial validation, but the maps are still ",
-                  "exploratory."
-                )
-              )
-            )
-          ),
-          col_widths = c(6, 6)
-        ),
-        card(
-          card_header(tags$strong("What the tool shows")),
-          card_body(
-            tags$ul(
-              tags$li(
-                tags$strong("Opposite climate trends north and south. "),
-                "With no new woodland, the 2061–2080 climate is ",
-                "predicted to change Willow Warbler abundance by ",
-                cs_pct(cs_ww_band(1, "Climate change alone (%)")),
-                " in southern England and ",
-                cs_pct(cs_ww_band(5, "Climate change alone (%)")),
-                " in northern Scotland."
-              ),
-              tags$li(
-                tags$strong("Shrub-stage woodland is the strongest option. "),
-                "Under 2061–2080 climate, low-canopy young woodland ",
-                "raises predicted abundance by ",
-                cs_pct(cs_ww_band(1, "fut_future_2061_2080_scattered_regeneration")),
-                " in southern England, compared with ",
-                cs_pct(cs_ww_band(1, "fut_future_2061_2080_ancient_type_expansion")),
-                " for structurally complex (ancient-type) woodland."
-              ),
-              tags$li(
-                tags$strong("It could roughly offset the southern decline. "),
-                "Compared with today's baseline, the net change in southern ",
-                "England is ",
-                cs_pct(cs_ww_band(1, "net_future_2061_2080_scattered_regeneration")),
-                " with young woodland but ",
-                cs_pct(cs_ww_band(1, "net_future_2061_2080_ancient_type_expansion")),
-                " with ancient-type woodland. In northern Scotland, young ",
-                "woodland adds to the climate-driven gain (net ",
-                cs_pct(cs_ww_band(5, "net_future_2061_2080_scattered_regeneration")),
-                ")."
-              )
-            ),
-            tags$p(
-              class = "form-text",
-              "Totals across all eligible tetrads in each band of northing, ",
-              "with each scenario applied to every eligible tetrad."
-            ),
-            tableOutput("cs_ww_table")
-          )
-        )
-      ),
-
-      nav_panel(
-        "Woodland expansion in Scotland",
-        layout_columns(
-          card(
-            card_header(tags$strong("The question")),
-            card_body(
-              tags$p(
-                "Where in Scotland would woodland creation give the largest ",
-                "predicted benefit for woodland birds: the wetter west or the ",
-                "drier east? The answer differs for ancient-type woodland, ",
-                "which suits mature-woodland species, and shrub-stage ",
-                "woodland, which suits shrub-favouring species. And how do ",
-                "the best places overlap with areas that matter for breeding ",
-                "waders, such as Curlew?"
-              ),
-              tags$p(
-                "Here 'west' is Scottish land west of the 300 km easting line ",
-                "of the British National Grid and 'east' is the rest. 'High ",
-                "wader class' means class 4 or 5 (High or Very high) in the ",
-                "breeding-wader maps (Calladine et al., 2022)."
-              )
-            )
-          ),
-          card(
-            card_header(tags$strong("How to explore it in the tool")),
-            card_body(
-              tags$ol(
-                tags$li(
-                  "On ", tags$strong("Woodland expansion"), ", map the ",
-                  "Mature woodland bird index under ",
-                  tags$em("Structurally complex woodland"), " (the ",
-                  "ancient-type scenario), then the Shrub-favouring bird ",
-                  "index under ", tags$em("Low-canopy young woodland"),
-                  " (the shrub-stage scenario). Zoom to Scotland and compare ",
-                  "the west and east."
-                ),
-                tags$li(
-                  "On ", tags$strong("Wader comparison"), ", set one map to ",
-                  "the Curlew index and the other to a woodland bird index ",
-                  "scenario. Look for places where strong woodland-bird ",
-                  "benefits coincide with High or Very high wader classes."
-                ),
-                tags$li(
-                  "On ", tags$strong("Strategic nature areas"), ", select ",
-                  "Scottish local authorities of interest and generate ",
-                  "predictions. The wader-class chart shows the share of each ",
-                  "area in each class."
-                ),
-                tags$li(
-                  "For a project area that does not match a local authority, ",
-                  "draw it on ", tags$strong("Custom area"), " and download ",
-                  "the results."
-                )
-              )
-            )
-          ),
-          col_widths = c(6, 6)
-        ),
-        card(
-          card_header(tags$strong("What the tool shows")),
-          card_body(
-            tags$ul(
-              tags$li(
-                tags$strong("Ancient-type and shrub-stage woodland favour ",
-                            "different sides. "),
-                "Structurally complex (ancient-type) woodland raises the ",
-                "Mature woodland bird index by an average of ",
-                formatC(
-                  cs_scot_value(case_study_data$scot_side,
-                                "Mature woodland bird index", "West",
-                                "ancient_type_expansion",
-                                "mean_change_per_eligible_tetrad"),
-                  format = "f", digits = 1
-                ),
-                " points per eligible tetrad in the west, against ",
-                formatC(
-                  cs_scot_value(case_study_data$scot_side,
-                                "Mature woodland bird index", "East",
-                                "ancient_type_expansion",
-                                "mean_change_per_eligible_tetrad"),
-                  format = "f", digits = 1
-                ),
-                " in the east. Low-canopy young (shrub-stage) woodland raises ",
-                "the Shrub-favouring bird index by a similar amount per ",
-                "tetrad in each region (",
-                formatC(
-                  cs_scot_value(case_study_data$scot_side,
-                                "Shrub-favouring bird index", "West",
-                                "scattered_regeneration",
-                                "mean_change_per_eligible_tetrad"),
-                  format = "f", digits = 1
-                ),
-                " in the west, ",
-                formatC(
-                  cs_scot_value(case_study_data$scot_side,
-                                "Shrub-favouring bird index", "East",
-                                "scattered_regeneration",
-                                "mean_change_per_eligible_tetrad"),
-                  format = "f", digits = 1
-                ),
-                " in the east), but a larger total increase in the east (",
-                cs_pct(cs_scot_value(case_study_data$scot_side,
-                                     "Shrub-favouring bird index", "East",
-                                     "scattered_regeneration", "change_pct")),
-                " compared with ",
-                cs_pct(cs_scot_value(case_study_data$scot_side,
-                                     "Shrub-favouring bird index", "West",
-                                     "scattered_regeneration", "change_pct")),
-                ")."
-              ),
-              tags$li(
-                tags$strong(
-                  "The east overlaps far more with wader priority areas. "
-                ),
-                formatC(cs_side_share("East", "Curlew class high or very high (%)"),
-                        format = "f", digits = 0),
-                "% of eastern tetrads are in the high Curlew classes, ",
-                "compared with ",
-                formatC(cs_side_share("West", "Curlew class high or very high (%)"),
-                        format = "f", digits = 0),
-                "% in the west. Gains for woodland birds in the east therefore ",
-                "need checking against wader maps, while much of the west has ",
-                "little overlap."
-              ),
-              tags$li(
-                tags$strong("Target areas can be compared. "),
-                "The table of example local authorities shows, for western ",
-                "and eastern areas, the gain under each scenario and how ",
-                "much of the area is in the high Curlew classes."
-              )
-            ),
-            tags$p(
-              class = "form-text",
-              tags$strong("Points per eligible tetrad: "),
-              "the average gain across tetrads where the scenario adds ",
-              "woodland, in percentage points of the typical high abundance ",
-              "used on the map scale. ",
-              tags$strong("Total change: "),
-              "the percentage change in the index summed over every tetrad ",
-              "in the area, compared with the baseline for the same area, ",
-              "when the scenario is applied to all eligible tetrads. It ",
-              "reflects both the size of the gain and how much of the area ",
-              "is eligible. ",
-              tags$strong("Side: "),
-              "West or East of the 300 km easting line. Areas that ",
-              "straddle the line are assigned to the side that best ",
-              "represents them: Dumfries and Galloway to the west (",
-              formatC(
-                case_study_data$la_wader$`West share (%)`[
-                  case_study_data$la_wader$Area == "Dumfries and Galloway"
-                ],
-                format = "f", digits = 0
-              ),
-              "% of its tetrads are west of the line) and Perth and Kinross ",
-              "to the east (",
-              formatC(
-                case_study_data$la_wader$`West share (%)`[
-                  case_study_data$la_wader$Area == "Perth and Kinross"
-                ],
-                format = "f", digits = 0
-              ),
-              "%)."
-            ),
-            tableOutput("cs_sc_side_table"),
-            tags$h5("Example local authorities"),
-            tableOutput("cs_sc_la_table")
-          )
-        )
-      )
-    ),
-    accordion(
-      class = "map-guidance-accordion",
-      open = FALSE,
-      accordion_panel(
-        "Limitations",
-        tags$div(
-          class = "prediction-caveat",
-          role = "note",
-          limitations_paragraphs(),
-          wader_comparison_limitations_paragraphs()
-        )
-      )
-    )
-  ),
-
-  nav_panel(
     "Climate baselines",
     map_guidance_accordion(
       title = "About these predictions",
@@ -1377,6 +1076,307 @@ ui <- fluidPage(
       col_widths = c(6, 6)
     )
   )
+      )
+    )
+  ),
+
+  nav_panel(
+    "Case studies",
+    tags$p(
+      class = "tab-intro",
+      "Two worked examples of the questions the tool can answer and the ",
+      "tabs and settings to use. The figures quoted are read directly from ",
+      "the tool's data. They are central estimates for hypothetical ",
+      "scenarios, so use them to compare places and options rather than as ",
+      "forecasts."
+    ),
+    navset_pill(
+      id = "case_study_tabs",
+
+      nav_panel(
+        "Willow Warbler",
+        layout_columns(
+          card(
+            card_header(tags$strong("The question")),
+            card_body(
+              tags$p(
+                "Willow Warbler has declined in southern England while ",
+                "increasing in Scotland, a contrast linked more strongly to ",
+                "breeding-ground temperature than to habitat change (Martay ",
+                "et al., 2023). It favours young, shrubby, open-canopy ",
+                "woodland rather than tall, closed woodland (Bellamy et al., ",
+                "2009)."
+              ),
+              tags$p(
+                tags$strong(
+                  "Could creating shrub-stage woodland offset the predicted ",
+                  "climate decline in the south, and how does that compare ",
+                  "with other woodland types?"
+                )
+              )
+            )
+          ),
+          card(
+            card_header(tags$strong("How to explore it in the tool")),
+            card_body(
+              tags$ol(
+                tags$li(
+                  "On ", tags$strong("Climate baselines"), ", choose Willow ",
+                  "Warbler and compare the current and 2061–2080 maps, ",
+                  "then the relative change map. Red marks predicted ",
+                  "increases and blue decreases."
+                ),
+                tags$li(
+                  "On ", tags$strong("Woodland expansion"), ", keep Willow ",
+                  "Warbler and the 2061–2080 climate, then step through ",
+                  "the four scenarios. Compare ",
+                  tags$em("Low-canopy young woodland"), " (shrub stage) ",
+                  "with ", tags$em("Structurally complex woodland"),
+                  " (ancient-type)."
+                ),
+                tags$li(
+                  "Open ", tags$strong("Custom area"), " and draw one area in ",
+                  "the south and one in the north. Select both climate ",
+                  "periods and the scenarios, then generate predictions to ",
+                  "compare them side by side."
+                ),
+                tags$li(
+                  "Check the ", tags$strong("Limitations"), " panel before ",
+                  "drawing conclusions. Willow Warbler is the best-performing ",
+                  "species in the spatial validation, but the maps are still ",
+                  "exploratory."
+                )
+              )
+            )
+          ),
+          col_widths = c(6, 6)
+        ),
+        card(
+          card_header(tags$strong("What the tool shows")),
+          card_body(
+            tags$ul(
+              tags$li(
+                tags$strong("Opposite climate trends north and south. "),
+                "With no new woodland, the 2061–2080 climate is ",
+                "predicted to change Willow Warbler abundance by ",
+                cs_pct(cs_ww_band(1, "Climate change alone (%)")),
+                " in southern England and ",
+                cs_pct(cs_ww_band(5, "Climate change alone (%)")),
+                " in northern Scotland."
+              ),
+              tags$li(
+                tags$strong("Shrub-stage woodland is the strongest option. "),
+                "Under 2061–2080 climate, low-canopy young woodland ",
+                "raises predicted abundance by ",
+                cs_pct(cs_ww_band(1, "fut_future_2061_2080_scattered_regeneration")),
+                " in southern England, compared with ",
+                cs_pct(cs_ww_band(1, "fut_future_2061_2080_ancient_type_expansion")),
+                " for structurally complex (ancient-type) woodland."
+              ),
+              tags$li(
+                tags$strong("It could roughly offset the southern decline. "),
+                "Compared with today's baseline, the net change in southern ",
+                "England is ",
+                cs_pct(cs_ww_band(1, "net_future_2061_2080_scattered_regeneration")),
+                " with young woodland but ",
+                cs_pct(cs_ww_band(1, "net_future_2061_2080_ancient_type_expansion")),
+                " with ancient-type woodland. In northern Scotland, young ",
+                "woodland adds to the climate-driven gain (net ",
+                cs_pct(cs_ww_band(5, "net_future_2061_2080_scattered_regeneration")),
+                ")."
+              )
+            ),
+            tags$p(
+              class = "form-text",
+              "Totals across all eligible tetrads in each band of northing, ",
+              "with each scenario applied to every eligible tetrad."
+            ),
+            tableOutput("cs_ww_table")
+          )
+        )
+      ),
+
+      nav_panel(
+        "Woodland expansion in Scotland",
+        layout_columns(
+          card(
+            card_header(tags$strong("The question")),
+            card_body(
+              tags$p(
+                "Where in Scotland would woodland creation give the largest ",
+                "predicted benefit for woodland birds: the wetter west or the ",
+                "drier east? The answer differs for ancient-type woodland, ",
+                "which suits mature-woodland species, and shrub-stage ",
+                "woodland, which suits shrub-favouring species. And how do ",
+                "the best places overlap with areas that matter for breeding ",
+                "waders, such as Curlew?"
+              ),
+              tags$p(
+                "Here 'west' is Scottish land west of the 300 km easting line ",
+                "of the British National Grid and 'east' is the rest. 'High ",
+                "wader class' means class 4 or 5 (High or Very high) in the ",
+                "breeding-wader maps (Calladine et al., 2022)."
+              )
+            )
+          ),
+          card(
+            card_header(tags$strong("How to explore it in the tool")),
+            card_body(
+              tags$ol(
+                tags$li(
+                  "On ", tags$strong("Woodland expansion"), ", map the ",
+                  "Mature woodland bird index under ",
+                  tags$em("Structurally complex woodland"), " (the ",
+                  "ancient-type scenario), then the Shrub-favouring bird ",
+                  "index under ", tags$em("Low-canopy young woodland"),
+                  " (the shrub-stage scenario). Zoom to Scotland and compare ",
+                  "the west and east."
+                ),
+                tags$li(
+                  "On ", tags$strong("Wader comparison"), ", set one map to ",
+                  "the Curlew index and the other to a woodland bird index ",
+                  "scenario. Look for places where strong woodland-bird ",
+                  "benefits coincide with High or Very high wader classes."
+                ),
+                tags$li(
+                  "On ", tags$strong("Strategic nature areas"), ", select ",
+                  "Scottish local authorities of interest and generate ",
+                  "predictions. The wader-class chart shows the share of each ",
+                  "area in each class."
+                ),
+                tags$li(
+                  "For a project area that does not match a local authority, ",
+                  "draw it on ", tags$strong("Custom area"), " and download ",
+                  "the results."
+                )
+              )
+            )
+          ),
+          col_widths = c(6, 6)
+        ),
+        card(
+          card_header(tags$strong("What the tool shows")),
+          card_body(
+            tags$ul(
+              tags$li(
+                tags$strong("Ancient-type and shrub-stage woodland favour ",
+                            "different sides. "),
+                "Structurally complex (ancient-type) woodland raises the ",
+                "Mature woodland bird index by an average of ",
+                formatC(
+                  cs_scot_value(case_study_data$scot_side,
+                                "Mature woodland bird index", "West",
+                                "ancient_type_expansion",
+                                "mean_change_per_eligible_tetrad"),
+                  format = "f", digits = 1
+                ),
+                " points per eligible tetrad in the west, against ",
+                formatC(
+                  cs_scot_value(case_study_data$scot_side,
+                                "Mature woodland bird index", "East",
+                                "ancient_type_expansion",
+                                "mean_change_per_eligible_tetrad"),
+                  format = "f", digits = 1
+                ),
+                " in the east. Low-canopy young (shrub-stage) woodland raises ",
+                "the Shrub-favouring bird index by a similar amount per ",
+                "tetrad in each region (",
+                formatC(
+                  cs_scot_value(case_study_data$scot_side,
+                                "Shrub-favouring bird index", "West",
+                                "scattered_regeneration",
+                                "mean_change_per_eligible_tetrad"),
+                  format = "f", digits = 1
+                ),
+                " in the west, ",
+                formatC(
+                  cs_scot_value(case_study_data$scot_side,
+                                "Shrub-favouring bird index", "East",
+                                "scattered_regeneration",
+                                "mean_change_per_eligible_tetrad"),
+                  format = "f", digits = 1
+                ),
+                " in the east), but a larger total increase in the east (",
+                cs_pct(cs_scot_value(case_study_data$scot_side,
+                                     "Shrub-favouring bird index", "East",
+                                     "scattered_regeneration", "change_pct")),
+                " compared with ",
+                cs_pct(cs_scot_value(case_study_data$scot_side,
+                                     "Shrub-favouring bird index", "West",
+                                     "scattered_regeneration", "change_pct")),
+                ")."
+              ),
+              tags$li(
+                tags$strong(
+                  "The east overlaps far more with wader priority areas. "
+                ),
+                formatC(cs_side_share("East", "Curlew class high or very high (%)"),
+                        format = "f", digits = 0),
+                "% of eastern tetrads are in the high Curlew classes, ",
+                "compared with ",
+                formatC(cs_side_share("West", "Curlew class high or very high (%)"),
+                        format = "f", digits = 0),
+                "% in the west. Gains for woodland birds in the east therefore ",
+                "need checking against wader maps, while much of the west has ",
+                "little overlap."
+              ),
+              tags$li(
+                tags$strong("Target areas can be compared. "),
+                "The table of example local authorities shows, for western ",
+                "and eastern areas, the gain under each scenario and how ",
+                "much of the area is in the high Curlew classes."
+              )
+            ),
+            tags$p(
+              class = "form-text",
+              tags$strong("Points per eligible tetrad: "),
+              "the average gain across tetrads where the scenario adds ",
+              "woodland, in percentage points of the typical high abundance ",
+              "used on the map scale. ",
+              tags$strong("Total change: "),
+              "the percentage change in the index summed over every tetrad ",
+              "in the area, compared with the baseline for the same area, ",
+              "when the scenario is applied to all eligible tetrads. It ",
+              "reflects both the size of the gain and how much of the area ",
+              "is eligible. ",
+              tags$strong("Side: "),
+              "West or East of the 300 km easting line. Areas that ",
+              "straddle the line are assigned to the side that best ",
+              "represents them: Dumfries and Galloway to the west (",
+              formatC(
+                case_study_data$la_wader$`West share (%)`[
+                  case_study_data$la_wader$Area == "Dumfries and Galloway"
+                ],
+                format = "f", digits = 0
+              ),
+              "% of its tetrads are west of the line) and Perth and Kinross ",
+              "to the east (",
+              formatC(
+                case_study_data$la_wader$`West share (%)`[
+                  case_study_data$la_wader$Area == "Perth and Kinross"
+                ],
+                format = "f", digits = 0
+              ),
+              "%)."
+            ),
+            tableOutput("cs_sc_side_table"),
+            tags$h5("Example local authorities"),
+            tableOutput("cs_sc_la_table")
+          )
+        )
+      )
+    ),
+    accordion(
+      class = "map-guidance-accordion",
+      open = FALSE,
+      accordion_panel(
+        "Limitations",
+        tags$div(
+          class = "prediction-caveat",
+          role = "note",
+          limitations_paragraphs(),
+          wader_comparison_limitations_paragraphs()
+        )
       )
     )
   )
