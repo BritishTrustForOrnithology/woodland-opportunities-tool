@@ -1318,50 +1318,27 @@ ui <- fluidPage(
               tags$li(
                 tags$strong("Ancient-type and shrub-stage woodland favour ",
                             "different sides. "),
-                "Structurally complex (ancient-type) woodland raises the ",
-                "Mature woodland bird index by an average of ",
-                formatC(
-                  cs_scot_value(case_study_data$scot_side,
-                                "Mature woodland bird index", "West",
-                                "ancient_type_expansion",
-                                "mean_change_per_eligible_tetrad"),
-                  format = "f", digits = 1
-                ),
-                " points per eligible tetrad in the west, against ",
-                formatC(
-                  cs_scot_value(case_study_data$scot_side,
-                                "Mature woodland bird index", "East",
-                                "ancient_type_expansion",
-                                "mean_change_per_eligible_tetrad"),
-                  format = "f", digits = 1
-                ),
-                " in the east. Low-canopy young (shrub-stage) woodland raises ",
-                "the Shrub-favouring bird index by a similar amount per ",
-                "tetrad in each region (",
-                formatC(
-                  cs_scot_value(case_study_data$scot_side,
-                                "Shrub-favouring bird index", "West",
-                                "scattered_regeneration",
-                                "mean_change_per_eligible_tetrad"),
-                  format = "f", digits = 1
-                ),
-                " in the west, ",
-                formatC(
-                  cs_scot_value(case_study_data$scot_side,
-                                "Shrub-favouring bird index", "East",
-                                "scattered_regeneration",
-                                "mean_change_per_eligible_tetrad"),
-                  format = "f", digits = 1
-                ),
-                " in the east), but a larger total increase in the east (",
+                "Adding up to 40 ha of structurally complex (ancient-type) ",
+                "woodland to every eligible tetrad raises the Mature woodland ",
+                "bird index by ",
+                cs_pct(cs_scot_value(case_study_data$scot_side,
+                                     "Mature woodland bird index", "West",
+                                     "ancient_type_expansion", "change_pct")),
+                " in the west, against ",
+                cs_pct(cs_scot_value(case_study_data$scot_side,
+                                     "Mature woodland bird index", "East",
+                                     "ancient_type_expansion", "change_pct")),
+                " in the east. Adding the same area of low-canopy young ",
+                "(shrub-stage) woodland raises the Shrub-favouring bird ",
+                "index by ",
                 cs_pct(cs_scot_value(case_study_data$scot_side,
                                      "Shrub-favouring bird index", "East",
                                      "scattered_regeneration", "change_pct")),
-                " compared with ",
+                " in the east, against ",
                 cs_pct(cs_scot_value(case_study_data$scot_side,
                                      "Shrub-favouring bird index", "West",
                                      "scattered_regeneration", "change_pct")),
-                ")."
+                " in the west."
               ),
               tags$li(
                 tags$strong(
@@ -1386,16 +1363,12 @@ ui <- fluidPage(
             ),
             tags$p(
               class = "form-text",
-              tags$strong("Points per eligible tetrad: "),
-              "the average gain across tetrads where the scenario adds ",
-              "woodland, in percentage points of the typical high abundance ",
-              "used on the map scale. ",
               tags$strong("Total change: "),
-              "the percentage change in the index summed over every tetrad ",
-              "in the area, compared with the baseline for the same area, ",
-              "when the scenario is applied to all eligible tetrads. It ",
-              "reflects both the size of the gain and how much of the area ",
-              "is eligible. ",
+              "the percentage change in the bird index summed over every ",
+              "tetrad in the area, compared with the baseline for the same ",
+              "area under current climate, when up to 40 ha of the woodland ",
+              "type is added to every eligible tetrad. It reflects both the ",
+              "size of the gain and how much of the area is eligible. ",
               tags$strong("Side: "),
               "West or East of the 300 km easting line. Areas that ",
               "straddle the line are assigned to the side that best ",
@@ -1505,12 +1478,6 @@ server <- function(input, output, session) {
       data.frame(
         `Bird index` = unit,
         `Woodland added` = scenario,
-        `West: points per eligible tetrad` =
-          formatC(get("West", "mean_change_per_eligible_tetrad"),
-                  format = "f", digits = 1),
-        `East: points per eligible tetrad` =
-          formatC(get("East", "mean_change_per_eligible_tetrad"),
-                  format = "f", digits = 1),
         `West: total change` = cs_pct(get("West", "change_pct")),
         `East: total change` = cs_pct(get("East", "change_pct")),
         check.names = FALSE
@@ -1534,16 +1501,8 @@ server <- function(input, output, session) {
       Area = wader$Area,
       Side = wader$Side,
       Tetrads = format(wader$Tetrads, big.mark = ","),
-      `Ancient-type: points per eligible tetrad` =
-        formatC(pick(mature, "ancient_type_expansion",
-                     "mean_change_per_eligible_tetrad"),
-                format = "f", digits = 1),
       `Ancient-type: total change` =
         cs_pct(pick(mature, "ancient_type_expansion", "change_pct")),
-      `Shrub-stage: points per eligible tetrad` =
-        formatC(pick(shrub, "scattered_regeneration",
-                     "mean_change_per_eligible_tetrad"),
-                format = "f", digits = 1),
       `Shrub-stage: total change` =
         cs_pct(pick(shrub, "scattered_regeneration", "change_pct")),
       `Tetrads in high Curlew class` = paste0(
