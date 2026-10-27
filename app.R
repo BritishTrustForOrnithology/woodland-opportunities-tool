@@ -1181,42 +1181,72 @@ ui <- fluidPage(
         card(
           card_header(tags$strong("What the tool shows")),
           card_body(
+            tags$p(
+              tags$strong("The scenarios. "),
+              "Each woodland scenario adds up to 40 ha of one woodland type, ",
+              "equal to 10% of a 2 × 2 km tetrad, to every eligible tetrad in ",
+              "Britain (less where there is not enough eligible land; ",
+              "tetrads above 600 m or with mapped bog are excluded). ",
+              tags$em("Shrub-stage"), " woodland is the ",
+              tags$em("Low-canopy young woodland"), " scenario and ",
+              tags$em("ancient-type"), " woodland is the ",
+              tags$em("Structurally complex woodland"), " scenario."
+            ),
             tags$ul(
               tags$li(
                 tags$strong("Opposite climate trends north and south. "),
-                "With no new woodland, the 2061–2080 climate is ",
-                "predicted to change Willow Warbler abundance by ",
+                "With no new woodland, predicted Willow Warbler abundance in ",
+                "the 2061–2080 climate is ",
                 cs_pct(cs_ww_band(1, "Climate change alone (%)")),
                 " in southern England and ",
                 cs_pct(cs_ww_band(5, "Climate change alone (%)")),
-                " in northern Scotland."
+                " in northern Scotland, compared with 2021–2040."
               ),
               tags$li(
                 tags$strong("Shrub-stage woodland is the strongest option. "),
-                "Under 2061–2080 climate, low-canopy young woodland ",
-                "raises predicted abundance by ",
+                "Under 2061–2080 climate, adding 40 ha of low-canopy young ",
+                "woodland (10% of a tetrad) to every eligible tetrad raises ",
+                "predicted abundance by ",
                 cs_pct(cs_ww_band(1, "fut_future_2061_2080_scattered_regeneration")),
                 " in southern England, compared with ",
                 cs_pct(cs_ww_band(1, "fut_future_2061_2080_ancient_type_expansion")),
-                " for structurally complex (ancient-type) woodland."
+                " when the same area of structurally complex (ancient-type) ",
+                "woodland is added."
               ),
               tags$li(
-                tags$strong("It could roughly offset the southern decline. "),
-                "Compared with today's baseline, the net change in southern ",
-                "England is ",
+                tags$strong(
+                  "Young woodland could roughly offset the southern decline. "
+                ),
+                "Taking the climate effect and the added woodland together, ",
+                "predicted abundance in southern England in 2061–2080 changes ",
+                "by ",
                 cs_pct(cs_ww_band(1, "net_future_2061_2080_scattered_regeneration")),
-                " with young woodland but ",
+                " compared with today's baseline if 40 ha of young woodland ",
+                "is added to every eligible tetrad, but by ",
                 cs_pct(cs_ww_band(1, "net_future_2061_2080_ancient_type_expansion")),
-                " with ancient-type woodland. In northern Scotland, young ",
-                "woodland adds to the climate-driven gain (net ",
+                " if the 40 ha is ancient-type woodland. In northern Scotland, ",
+                "the added young woodland increases abundance on top of the ",
+                "climate-driven gain (net ",
                 cs_pct(cs_ww_band(5, "net_future_2061_2080_scattered_regeneration")),
-                ")."
+                " compared with today)."
               )
             ),
             tags$p(
               class = "form-text",
-              "Totals across all eligible tetrads in each band of northing, ",
-              "with each scenario applied to every eligible tetrad."
+              tags$strong("How to read the table. "),
+              "All values are percentage changes in Willow Warbler predicted ",
+              "abundance, summed across all tetrads in each band of northing. ",
+              "Woodland is added only to eligible tetrads, so the effect is ",
+              "diluted by tetrads where none can be added. ",
+              tags$strong("Climate effect: "), "2061–2080 against ",
+              "2021–2040, with no new woodland. ",
+              tags$strong("Ancient-type effect"), " and ",
+              tags$strong("Shrub-stage effect: "),
+              "2061–2080 with 40 ha of that woodland added, against ",
+              "2061–2080 without it (same climate). ",
+              tags$strong("Net: "), "2061–2080 with the woodland added, ",
+              "against 2021–2040 with no new woodland, so it combines the ",
+              "climate and woodland effects."
             ),
             tableOutput("cs_ww_table")
           )
@@ -1388,6 +1418,13 @@ ui <- fluidPage(
             ),
             tableOutput("cs_sc_side_table"),
             tags$h5("Example local authorities"),
+            tags$p(
+              class = "form-text",
+              "Ancient-type columns show the Mature woodland bird index and ",
+              "shrub-stage columns show the Shrub-favouring bird index. ",
+              "Both use current climate and add up to 40 ha of woodland to ",
+              "every eligible tetrad."
+            ),
             tableOutput("cs_sc_la_table")
           )
         )
@@ -1432,14 +1469,15 @@ server <- function(input, output, session) {
 
     data.frame(
       `Northing band` = ww$Band,
-      `Climate change alone` = cs_pct(ww$`Climate change alone (%)`),
-      `Ancient-type woodland, 2061–2080` =
+      `Climate effect` =
+        cs_pct(ww$`Climate change alone (%)`),
+      `Ancient-type effect` =
         cs_pct(ww$fut_future_2061_2080_ancient_type_expansion),
-      `Shrub-stage woodland, 2061–2080` =
+      `Shrub-stage effect` =
         cs_pct(ww$fut_future_2061_2080_scattered_regeneration),
-      `Net with ancient-type woodland, compared with today` =
+      `Net: climate + ancient-type` =
         cs_pct(ww$net_future_2061_2080_ancient_type_expansion),
-      `Net with shrub-stage woodland, compared with today` =
+      `Net: climate + shrub-stage` =
         cs_pct(ww$net_future_2061_2080_scattered_regeneration),
       check.names = FALSE
     )
@@ -1452,8 +1490,8 @@ server <- function(input, output, session) {
       "Mature woodland bird index"
     )
     scenarios <- c(
-      "Ancient-type (structurally complex) woodland" = "ancient_type_expansion",
-      "Shrub-stage (low-canopy young) woodland" = "scattered_regeneration"
+      "Ancient-type" = "ancient_type_expansion",
+      "Shrub-stage" = "scattered_regeneration"
     )
     grid <- expand.grid(
       unit = units, scenario = names(scenarios), stringsAsFactors = FALSE
@@ -1466,11 +1504,11 @@ server <- function(input, output, session) {
 
       data.frame(
         `Bird index` = unit,
-        Scenario = scenario,
-        `West: change per eligible tetrad (points)` =
+        `Woodland added` = scenario,
+        `West: points per eligible tetrad` =
           formatC(get("West", "mean_change_per_eligible_tetrad"),
                   format = "f", digits = 1),
-        `East: change per eligible tetrad (points)` =
+        `East: points per eligible tetrad` =
           formatC(get("East", "mean_change_per_eligible_tetrad"),
                   format = "f", digits = 1),
         `West: total change` = cs_pct(get("West", "change_pct")),
@@ -1496,17 +1534,17 @@ server <- function(input, output, session) {
       Area = wader$Area,
       Side = wader$Side,
       Tetrads = format(wader$Tetrads, big.mark = ","),
-      `Ancient-type woodland: Mature index, points per eligible tetrad` =
+      `Ancient-type: points per eligible tetrad` =
         formatC(pick(mature, "ancient_type_expansion",
                      "mean_change_per_eligible_tetrad"),
                 format = "f", digits = 1),
-      `Ancient-type woodland: Mature index, total change` =
+      `Ancient-type: total change` =
         cs_pct(pick(mature, "ancient_type_expansion", "change_pct")),
-      `Shrub-stage woodland: Shrub-favouring index, points per eligible tetrad` =
+      `Shrub-stage: points per eligible tetrad` =
         formatC(pick(shrub, "scattered_regeneration",
                      "mean_change_per_eligible_tetrad"),
                 format = "f", digits = 1),
-      `Shrub-stage woodland: Shrub-favouring index, total change` =
+      `Shrub-stage: total change` =
         cs_pct(pick(shrub, "scattered_regeneration", "change_pct")),
       `Tetrads in high Curlew class` = paste0(
         formatC(wader$`Curlew class high or very high (%)`, format = "f",
