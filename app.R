@@ -332,7 +332,36 @@ ui <- fluidPage(
     layout_columns(
       card(
         card_header(tags$strong("Project partners")),
-        card_body(tags$p("\u00a0"))
+        card_body(
+          tags$div(
+            class = "partner-logos",
+            partner_logo(
+              "British Trust for Ornithology", "https://www.bto.org", "bto.png"
+            ),
+            partner_logo(
+              "University of Cambridge", "https://www.cam.ac.uk", "cambridge.png"
+            ),
+            partner_logo(
+              "Forestry Commission",
+              "https://www.gov.uk/government/organisations/forestry-commission",
+              "forestry-commission.png"
+            ),
+            partner_logo("RSPB", "https://www.rspb.org.uk", "rspb.png")
+          ),
+          tags$p(
+            "The project was funded by the ",
+            tags$a(
+              href = paste0(
+                "https://www.cambridgeconservation.org/projects/",
+                "where-will-new-woodlands-yield-the-greatest-benefits-for-",
+                "bird-conservation/"
+              ),
+              target = "_blank", rel = "noopener",
+              "Cambridge Conservation Initiative"
+            ),
+            "."
+          )
+        )
       ),
       card(
         card_header(tags$strong("Contact")),

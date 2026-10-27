@@ -309,6 +309,18 @@ app_css <- tags$head(
         box-shadow: none !important;
       }
 
+      .partner-logos {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 12px 24px;
+        margin-bottom: 12px;
+      }
+      .partner-logo img {
+        height: 52px;
+        max-width: 170px;
+        object-fit: contain;
+      }
       .scenario-builder-card .card-body {
         overflow-y: auto;
         background: var(--sidebar-background) !important;

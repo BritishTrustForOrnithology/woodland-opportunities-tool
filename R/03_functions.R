@@ -469,6 +469,21 @@ woodland_index_species_members <- list(
   MATURE_INDEX = c("SF", "RT", "MT", "ST", "WO")
 )
 
+# Partner logo linked to the organisation's site; falls back to the linked name
+# when no logo file is in www/partners/.
+partner_logo <- function(name, url, file) {
+  has_logo <- file.exists(file.path(project_dir, "www", "partners", file))
+  tags$a(
+    href = url, target = "_blank", rel = "noopener", title = name,
+    class = "partner-logo",
+    if (has_logo) {
+      tags$img(src = file.path("partners", file), alt = name)
+    } else {
+      name
+    }
+  )
+}
+
 reliability_badge_colours <- c(
   Higher = "#2e7d32", Moderate = "#b26a00", Lower = "#8a3b3b", Mixed = "#5f6b76"
 )
