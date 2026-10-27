@@ -336,17 +336,18 @@ ui <- fluidPage(
           tags$div(
             class = "partner-logos",
             partner_logo(
-              "British Trust for Ornithology", "https://www.bto.org", "bto.png"
+              "British Trust for Ornithology", "https://www.bto.org", "bto.png",
+              label = TRUE
             ),
             partner_logo(
-              "University of Cambridge", "https://www.cam.ac.uk", "cambridge.png"
+              "University of Cambridge", "https://www.cam.ac.uk", "cambridge.svg"
             ),
             partner_logo(
               "Forestry Commission",
               "https://www.gov.uk/government/organisations/forestry-commission",
-              "forestry-commission.png"
+              "forestry-commission.jpg"
             ),
-            partner_logo("RSPB", "https://www.rspb.org.uk", "rspb.png")
+            partner_logo("RSPB", "https://www.rspb.org.uk", "rspb.svg")
           ),
           tags$p(
             "The project was funded by the ",
@@ -1104,9 +1105,6 @@ ui <- fluidPage(
       ),
       col_widths = c(6, 6)
     )
-  )
-      )
-    )
   ),
 
   nav_panel(
@@ -1406,6 +1404,9 @@ ui <- fluidPage(
           limitations_paragraphs(),
           wader_comparison_limitations_paragraphs()
         )
+      )
+    )
+  )
       )
     )
   )

@@ -471,13 +471,16 @@ woodland_index_species_members <- list(
 
 # Partner logo linked to the organisation's site; falls back to the linked name
 # when no logo file is in www/partners/.
-partner_logo <- function(name, url, file) {
+partner_logo <- function(name, url, file, label = FALSE) {
   has_logo <- file.exists(file.path(project_dir, "www", "partners", file))
   tags$a(
     href = url, target = "_blank", rel = "noopener", title = name,
     class = "partner-logo",
     if (has_logo) {
-      tags$img(src = file.path("partners", file), alt = name)
+      tagList(
+        tags$img(src = file.path("partners", file), alt = name),
+        if (label) tags$span(class = "partner-label", name)
+      )
     } else {
       name
     }

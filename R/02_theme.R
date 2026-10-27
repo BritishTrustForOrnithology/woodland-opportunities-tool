@@ -316,6 +316,19 @@ app_css <- tags$head(
         gap: 12px 24px;
         margin-bottom: 12px;
       }
+      .partner-logo {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: inherit;
+        text-decoration: none;
+      }
+      .partner-label {
+        font-size: 13px;
+        font-weight: 600;
+        max-width: 110px;
+        line-height: 1.2;
+      }
       .partner-logo img {
         height: 52px;
         max-width: 170px;
