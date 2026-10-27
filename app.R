@@ -1313,27 +1313,24 @@ ui <- fluidPage(
                 "bird index more in the west than in the east. Adding the ",
                 "same area of low-canopy young (shrub-stage) woodland raises ",
                 "the Shrub-favouring bird index much more in the east than ",
-                "in the west (first table below)."
+                "in the west (table below)."
               ),
               tags$li(
                 tags$strong(
                   "The east overlaps far more with wader priority areas. "
                 ),
-                formatC(cs_side_share("East", "Curlew class high or very high (%)"),
-                        format = "f", digits = 0),
-                "% of eastern tetrads are in the high Curlew classes, ",
-                "compared with ",
-                formatC(cs_side_share("West", "Curlew class high or very high (%)"),
-                        format = "f", digits = 0),
-                "% in the west. Gains for woodland birds in the east therefore ",
-                "need checking against wader maps, while much of the west has ",
-                "little overlap."
+                "A much larger share of eastern tetrads than western ",
+                "tetrads is in the high Curlew classes (table below). Gains ",
+                "for woodland birds in the east therefore need checking ",
+                "against wader maps, while much of the west has little ",
+                "overlap."
               ),
               tags$li(
                 tags$strong("Target areas can be compared. "),
-                "The table of example local authorities shows, for western ",
-                "and eastern areas, the gain under each scenario and how ",
-                "much of the area is in the high Curlew classes."
+                "The table gives, for the west and the east, the gain under ",
+                "each scenario and how much of the area is in the high ",
+                "Curlew classes. For other areas use Strategic nature ",
+                "areas or Custom area."
               )
             ),
             tags$p(
@@ -1344,36 +1341,14 @@ ui <- fluidPage(
               "area under current climate, when up to 40 ha of the woodland ",
               "type is added to every eligible tetrad. It reflects both the ",
               "size of the gain and how much of the area is eligible. ",
-              tags$strong("Side: "),
-              "West or East of the 300 km easting line. Areas that ",
-              "straddle the line are assigned to the side that best ",
-              "represents them: Dumfries and Galloway to the west (",
-              formatC(
-                case_study_data$la_wader$`West share (%)`[
-                  case_study_data$la_wader$Area == "Dumfries and Galloway"
-                ],
-                format = "f", digits = 0
-              ),
-              "% of its tetrads are west of the line) and Perth and Kinross ",
-              "to the east (",
-              formatC(
-                case_study_data$la_wader$`West share (%)`[
-                  case_study_data$la_wader$Area == "Perth and Kinross"
-                ],
-                format = "f", digits = 0
-              ),
-              "%)."
+              tags$strong("Ancient-type"), " is the Mature woodland bird ",
+              "index under structurally complex woodland and ",
+              tags$strong("shrub-stage"), " is the Shrub-favouring bird ",
+              "index under low-canopy young woodland, both under current ",
+              "climate. ", tags$strong("High Curlew class: "),
+              "share of tetrads in class 4 or 5."
             ),
-            tableOutput("cs_sc_side_table"),
-            tags$h5("Example local authorities"),
-            tags$p(
-              class = "form-text",
-              "Ancient-type columns show the Mature woodland bird index and ",
-              "shrub-stage columns show the Shrub-favouring bird index. ",
-              "Both use current climate and add up to 40 ha of woodland to ",
-              "every eligible tetrad."
-            ),
-            tableOutput("cs_sc_la_table")
+            tableOutput("cs_sc_table")
           )
         )
       )
@@ -1431,62 +1406,30 @@ server <- function(input, output, session) {
     )
   }, align = "l", striped = TRUE, spacing = "s")
 
-  output$cs_sc_side_table <- renderTable({
-    side <- case_study_data$scot_side
-    units <- c(
-      "Declining woodland bird index", "Shrub-favouring bird index",
-      "Mature woodland bird index"
-    )
-    scenarios <- c(
-      "Ancient-type" = "ancient_type_expansion",
-      "Shrub-stage" = "scattered_regeneration"
-    )
-    grid <- expand.grid(
-      unit = units, scenario = names(scenarios), stringsAsFactors = FALSE
-    )
-
-    purrr::pmap_dfr(grid, function(unit, scenario) {
-      get <- function(group, column) {
-        cs_scot_value(side, unit, group, scenarios[[scenario]], column)
-      }
-
-      data.frame(
-        `Bird index` = unit,
-        `Woodland added` = scenario,
-        `West: total change` = cs_pct(get("West", "change_pct")),
-        `East: total change` = cs_pct(get("East", "change_pct")),
-        check.names = FALSE
-      )
-    })
-  }, align = "l", striped = TRUE, spacing = "s")
-
-  output$cs_sc_la_table <- renderTable({
-    la <- case_study_data$scot_la
-    la <- la[la$climate_id == "current", ]
-    wader <- case_study_data$la_wader
-
-    pick <- function(unit, scenario, column) {
-      rows <- la[la$unit_label == unit & la$scenario_id == scenario, ]
-      rows[[column]][match(wader$Area, rows$grp)]
-    }
+  output$cs_sc_table <- renderTable({
     mature <- "Mature woodland bird index"
     shrub <- "Shrub-favouring bird index"
+    side <- case_study_data$scot_side
+    counts <- case_study_data$side_counts
+    curlew <- "Curlew class high or very high (%)"
 
-    data.frame(
-      Area = wader$Area,
-      Side = wader$Side,
-      Tetrads = format(wader$Tetrads, big.mark = ","),
-      `Ancient-type: total change` =
-        cs_pct(pick(mature, "ancient_type_expansion", "change_pct")),
-      `Shrub-stage: total change` =
-        cs_pct(pick(shrub, "scattered_regeneration", "change_pct")),
-      `Tetrads in high Curlew class` = paste0(
-        formatC(wader$`Curlew class high or very high (%)`, format = "f",
-                digits = 0), "%"
-      ),
-      check.names = FALSE
-    )[order(match(wader$Side, c("West", "East")),
-          -wader$`Curlew class high or very high (%)`), ]
+    do.call(rbind, lapply(c("West", "East"), function(s) {
+      data.frame(
+        Area = s,
+        Tetrads = format(counts$Tetrads[counts$Side == s], big.mark = ","),
+        `Ancient-type: Mature index` = cs_pct(cs_scot_value(
+          side, mature, s, "ancient_type_expansion", "change_pct"
+        )),
+        `Shrub-stage: Shrub-favouring index` = cs_pct(cs_scot_value(
+          side, shrub, s, "scattered_regeneration", "change_pct"
+        )),
+        `High Curlew class` = paste0(
+          formatC(counts[[curlew]][counts$Side == s], format = "f",
+                  digits = 0), "%"
+        ),
+        check.names = FALSE
+      )
+    }))
   }, align = "l", striped = TRUE, spacing = "s")
 
   # ----------------------------
