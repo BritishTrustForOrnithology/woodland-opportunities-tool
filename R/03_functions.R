@@ -535,7 +535,41 @@ model_reliability_note <- function(species_code) {
   )
 }
 
+climate_novelty_colours <- c("#8B0000", "#E34A33", "#FEC44F", "#A1D99B", "#238443")
+climate_novelty_labels <- c(
+  "None (novel climate)", "1–9 tetrads", "10–99", "100–499", "500 or more"
+)
+
+# Species-independent: how many 2021-2040 tetrads share each tetrad's projected
+# 2061-2080 March-July temperature and rainfall (script 35). Raster values are
+# log10(1 + count).
+make_climate_novelty_layer <- function() {
+  path <- file.path(
+    project_dir, "data", "rasters", "climate", "climate_novelty.tif"
+  )
+  if (!file.exists(path)) stop("Missing climate novelty raster: ", path)
+
+  list(
+    raster = terra::rast(path),
+    palette = leaflet::colorBin(
+      palette = climate_novelty_colours,
+      domain = c(0, 4),
+      bins = c(0, log10(c(2, 11, 101, 501)), 4),
+      na.color = "transparent"
+    ),
+    legend_title = paste0(
+      "2021–2040 tetrads with a similar climate<br>to the projected ",
+      "2061–2080 climate"
+    ),
+    legend_mode = "climate_novelty",
+    species_name = "All species",
+    map_label = "Climate novelty"
+  )
+}
+
 make_climate_baseline_layer <- function(species_code, map_type) {
+  if (identical(map_type, "climate_novelty")) return(make_climate_novelty_layer())
+
   current_row <- management_raster_lookup |>
     filter(
       species == .env$species_code,
@@ -608,7 +642,9 @@ make_climate_baseline_layer <- function(species_code, map_type) {
       raster = selected_raster,
       palette = abundance_palette,
       legend_values = c(0, abundance_limit),
-      legend_title = "Relative Abundance",
+      legend_title = paste0(
+        "Relative Abundance<br>", reliability_badge(species_code)
+      ),
       legend_mode = "relative_abundance",
       species_name = selected_row$species_name[[1]],
       map_label = if (map_type == "current") "Current climate" else "2061–2080 climate",
@@ -643,7 +679,10 @@ make_climate_baseline_layer <- function(species_code, map_type) {
       clamped_palette
     }),
     legend_values = c(-display_limit, display_limit),
-    legend_title = "Change relative to typical high abundance (%)",
+    legend_title = paste0(
+      "Change relative to typical high abundance (%)<br>",
+      reliability_badge(species_code)
+    ),
     legend_mode = "numeric_change",
     species_name = current_row$species_name[[1]],
     map_label = "Relative change",
@@ -668,6 +707,19 @@ add_climate_baseline_legend <- function(map, layer, opacity) {
             wader_class_labels,
             sep = " — "
           ),
+          title = layer$legend_title,
+          opacity = opacity
+        )
+    )
+  }
+
+  if (identical(layer$legend_mode, "climate_novelty")) {
+    return(
+      map |>
+        addLegend(
+          position = "bottomright",
+          colors = climate_novelty_colours,
+          labels = climate_novelty_labels,
           title = layer$legend_title,
           opacity = opacity
         )

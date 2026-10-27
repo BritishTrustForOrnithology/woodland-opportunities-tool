@@ -1,4 +1,4 @@
-﻿# Woodland Opportunities
+# Woodland Opportunities
 
 An interactive R Shiny tool that supports early-stage decisions about woodland creation and tree planting. It shows how nine declining woodland bird species could respond to hypothetical woodland-expansion and trees-outside-woodland scenarios, under current and 2061â€“2080 climate, and lets users compare places, draw their own areas and download results.
 
@@ -37,6 +37,7 @@ An internet connection is needed for the map backgrounds (OpenStreetMap and Esri
 | `data/rasters/we/` | Woodland expansion rasters |
 | `data/rasters/tow/` | Trees outside woodland rasters (England) |
 | `data/rasters/waders/` | Breeding-wader class rasters |
+| `data/rasters/climate/` | Climate novelty raster |
 | `data/case_studies/` | Summary tables used on the Case studies tab |
 
 Do not rename files within `data/`: their relative paths are stored in the lookup tables and checked when the app starts.

@@ -668,6 +668,17 @@ ui <- fluidPage(
         "shows a predicted decrease. Change is shown relative to a typical high ",
         "abundance for that species. All change maps use a scale from −50% to ",
         "+50%."
+      ),
+      tags$p(
+        tags$strong("Climate novelty. "),
+        "This map applies to all species. For each tetrad it counts how many ",
+        "tetrads in 2021–2040 have a similar March–July temperature and ",
+        "rainfall to that tetrad's projected 2061–2080 climate (within 0.25 °C ",
+        "and 25 mm). Dark red means no tetrad has a similar climate today, so ",
+        "the models are predicting outside the climates they were fitted to ",
+        "and future-climate results there are less reliable. Green means the ",
+        "future climate is already common. About 12% of tetrads have no ",
+        "analogue. Habitat is not considered here."
       )
     ),
     layout_columns(
@@ -687,7 +698,8 @@ ui <- fluidPage(
             choices = c(
               "Current climate" = "current",
               "2061–2080 climate" = "future_2061_2080",
-              "Relative change" = "relative_change"
+              "Relative change" = "relative_change",
+              "Climate novelty in 2061–2080 (all species)" = "climate_novelty"
             ),
             selected = "current"
           ),
@@ -703,7 +715,8 @@ ui <- fluidPage(
             "run_climate_comparison",
             "Show map",
             class = "btn-primary w-100"
-          )
+          ),
+          uiOutput("climate_reliability_note")
         )
       ),
       card(
@@ -928,6 +941,7 @@ ui <- fluidPage(
           class = "btn-primary w-100"
         ),
         results_table_button("tow_results_section"),
+        uiOutput("tow_reliability_note"),
         sliderInput(
           "tow_opacity",
           "Layer opacity",
@@ -1819,8 +1833,19 @@ server <- function(input, output, session) {
       input$climate_comparison_species,
       input$climate_baseline_map_type
     )
-    display_climate_layer(lyr, keep_abundance_summary = TRUE)
+    display_climate_layer(
+      lyr,
+      keep_abundance_summary = !identical(
+        input$climate_baseline_map_type, "climate_novelty"
+      )
+    )
   }, ignoreInit = TRUE)
+
+  output$climate_reliability_note <- renderUI({
+    req(input$climate_comparison_species)
+    req(!identical(input$climate_baseline_map_type, "climate_novelty"))
+    model_reliability_note(input$climate_comparison_species)
+  })
 
   output$climate_comparison_summary_table <- renderTable({
     x <- selected_climate_comparison_summary()
@@ -1899,8 +1924,9 @@ server <- function(input, output, session) {
         position = "bottomright",
         pal = lyr$palette,
         values = c(-lyr$display_limit, lyr$display_limit),
-        title = absolute_change_legend_title(
-          lyr$summary$species_name[[1]]
+        title = paste0(
+          absolute_change_legend_title(lyr$summary$species_name[[1]]), "<br>",
+          reliability_badge("BF")
         ),
         opacity = 0.65
       ) |>
@@ -2975,10 +3001,11 @@ server <- function(input, output, session) {
         position = "bottomright",
         pal = lyr$palette,
         values = c(-lyr$display_limit, lyr$display_limit),
-        title = htmltools::htmlEscape(
-          absolute_change_legend_title(
-            lyr$summary$species_name[[1]]
-          )
+        title = paste0(
+          htmltools::htmlEscape(
+            absolute_change_legend_title(lyr$summary$species_name[[1]])
+          ),
+          "<br>", reliability_badge("BF")
         ),
         opacity = 0.65
       ) |>
@@ -3037,10 +3064,11 @@ server <- function(input, output, session) {
         position = "bottomright",
         pal = lyr$palette,
         values = c(-lyr$display_limit, lyr$display_limit),
-        title = htmltools::htmlEscape(
-          absolute_change_legend_title(
-            lyr$summary$species_name[[1]]
-          )
+        title = paste0(
+          htmltools::htmlEscape(
+            absolute_change_legend_title(lyr$summary$species_name[[1]])
+          ),
+          "<br>", reliability_badge(input$tow_species)
         ),
         opacity = input$tow_opacity
       ) |>
@@ -3050,6 +3078,11 @@ server <- function(input, output, session) {
         options = layersControlOptions(collapsed = FALSE)
       )
   }, ignoreInit = TRUE)
+
+  output$tow_reliability_note <- renderUI({
+    req(input$tow_species)
+    model_reliability_note(input$tow_species)
+  })
 
   output$tow_summary_table <- renderTable(
     {

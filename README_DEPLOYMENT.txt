@@ -16,6 +16,7 @@ data/strategic/      Strategic-area boundaries and summaries
 data/rasters/we/     Woodland Expansion rasters
 data/rasters/tow/    Trees Outside Woodland rasters
 data/rasters/waders/ Breeding-wader class rasters
+data/rasters/climate/ Climate novelty raster (2061-2080 vs 2021-2040 climate)
 data/case_studies/   Summary tables quoted on the Case studies tab
 
 Within the Woodland Expansion and Trees Outside Woodland raster folders,
