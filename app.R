@@ -1195,40 +1195,30 @@ ui <- fluidPage(
             tags$ul(
               tags$li(
                 tags$strong("Opposite climate trends north and south. "),
-                "With no new woodland, predicted Willow Warbler abundance in ",
-                "the 2061–2080 climate is ",
-                cs_pct(cs_ww_band(1, "Climate change alone (%)")),
-                " in southern England and ",
-                cs_pct(cs_ww_band(5, "Climate change alone (%)")),
-                " in northern Scotland, compared with 2021–2040."
+                "With no new woodland, the 2061–2080 climate is predicted to ",
+                "reduce Willow Warbler abundance in southern England and ",
+                "increase it in northern Scotland, compared with 2021–2040 ",
+                "(table below)."
               ),
               tags$li(
                 tags$strong("Shrub-stage woodland is the strongest option. "),
                 "Under 2061–2080 climate, adding 40 ha of low-canopy young ",
                 "woodland (10% of a tetrad) to every eligible tetrad raises ",
-                "predicted abundance by ",
-                cs_pct(cs_ww_band(1, "fut_future_2061_2080_scattered_regeneration")),
-                " in southern England, compared with ",
-                cs_pct(cs_ww_band(1, "fut_future_2061_2080_ancient_type_expansion")),
-                " when the same area of structurally complex (ancient-type) ",
-                "woodland is added."
+                "predicted abundance far more than adding the same area of ",
+                "structurally complex (ancient-type) woodland, in every band ",
+                "of northing (table below)."
               ),
               tags$li(
                 tags$strong(
                   "Young woodland could roughly offset the southern decline. "
                 ),
                 "Taking the climate effect and the added woodland together, ",
-                "predicted abundance in southern England in 2061–2080 changes ",
-                "by ",
-                cs_pct(cs_ww_band(1, "net_future_2061_2080_scattered_regeneration")),
-                " compared with today's baseline if 40 ha of young woodland ",
-                "is added to every eligible tetrad, but by ",
-                cs_pct(cs_ww_band(1, "net_future_2061_2080_ancient_type_expansion")),
-                " if the 40 ha is ancient-type woodland. In northern Scotland, ",
+                "predicted abundance in southern England in 2061–2080 ends up ",
+                "close to today's baseline if 40 ha of young woodland is ",
+                "added to every eligible tetrad, but stays far below it if ",
+                "the 40 ha is ancient-type woodland. In northern Scotland, ",
                 "the added young woodland increases abundance on top of the ",
-                "climate-driven gain (net ",
-                cs_pct(cs_ww_band(5, "net_future_2061_2080_scattered_regeneration")),
-                " compared with today)."
+                "climate-driven gain (table below)."
               )
             ),
             tags$p(
@@ -1320,25 +1310,10 @@ ui <- fluidPage(
                             "different sides. "),
                 "Adding up to 40 ha of structurally complex (ancient-type) ",
                 "woodland to every eligible tetrad raises the Mature woodland ",
-                "bird index by ",
-                cs_pct(cs_scot_value(case_study_data$scot_side,
-                                     "Mature woodland bird index", "West",
-                                     "ancient_type_expansion", "change_pct")),
-                " in the west, against ",
-                cs_pct(cs_scot_value(case_study_data$scot_side,
-                                     "Mature woodland bird index", "East",
-                                     "ancient_type_expansion", "change_pct")),
-                " in the east. Adding the same area of low-canopy young ",
-                "(shrub-stage) woodland raises the Shrub-favouring bird ",
-                "index by ",
-                cs_pct(cs_scot_value(case_study_data$scot_side,
-                                     "Shrub-favouring bird index", "East",
-                                     "scattered_regeneration", "change_pct")),
-                " in the east, against ",
-                cs_pct(cs_scot_value(case_study_data$scot_side,
-                                     "Shrub-favouring bird index", "West",
-                                     "scattered_regeneration", "change_pct")),
-                " in the west."
+                "bird index more in the west than in the east. Adding the ",
+                "same area of low-canopy young (shrub-stage) woodland raises ",
+                "the Shrub-favouring bird index much more in the east than ",
+                "in the west (first table below)."
               ),
               tags$li(
                 tags$strong(
