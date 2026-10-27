@@ -1,0 +1,13 @@
+# Deployment account details (created by rsconnect; do not publish)
+rsconnect/
+
+# R session files
+.Rproj.user/
+.Rhistory
+.RData
+.Rapp.history
+*.Rproj
+
+# OS files
+.DS_Store
+Thumbs.db
