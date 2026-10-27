@@ -16,10 +16,6 @@ data/strategic/      Strategic-area boundaries and summaries
 data/rasters/we/     Woodland Expansion rasters
 data/rasters/tow/    Trees Outside Woodland rasters
 data/rasters/waders/ Breeding-wader class rasters
-data/rasters/we/uncertainty/
-                     Share of model resamples in which each species'
-                     abundance increases under each Woodland Expansion
-                     scenario (confidence layers; species only)
 data/case_studies/   Summary tables quoted on the Case studies tab
 
 Within the Woodland Expansion and Trees Outside Woodland raster folders,

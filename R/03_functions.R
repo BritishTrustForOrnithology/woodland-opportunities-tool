@@ -513,57 +513,6 @@ model_reliability_note <- function(species_code) {
   )
 }
 
-# Share of model resamples (coefficients drawn from the fitted model's
-# approximate posterior) in which abundance increases under the scenario.
-# Available for individual species, not the grouped indices.
-make_management_uncertainty_layer <- function(
-  species_code,
-  climate_period,
-  scenario
-) {
-  lookup_row <- management_raster_lookup |>
-    filter(
-      species == species_code,
-      climate_id == climate_period,
-      scenario_id == scenario
-    ) |>
-    slice(1)
-
-  if (nrow(lookup_row) != 1) return(NULL)
-
-  path <- file.path(
-    project_dir, "data", "rasters", "we", "uncertainty",
-    basename(lookup_row$absolute_change_raster_path[[1]])
-  )
-
-  if (!file.exists(path)) return(NULL)
-
-  list(
-    raster = terra::rast(path),
-    palette = leaflet::colorNumeric(
-      palette = management_palette,
-      domain = c(0, 1),
-      na.color = "transparent"
-    )
-  )
-}
-
-# Blank out cells where fewer than min_agreement of resamples agree on the
-# direction of change.
-hide_uncertain_cells <- function(change_raster, support_raster,
-                                 min_agreement = 0.9) {
-  if (!isTRUE(terra::compareGeom(
-    change_raster, support_raster, stopOnError = FALSE
-  ))) {
-    support_raster <- terra::resample(
-      support_raster, change_raster, method = "bilinear"
-    )
-  }
-
-  agreement <- terra::app(support_raster, function(p) pmax(p, 1 - p))
-  terra::mask(change_raster, agreement >= min_agreement, maskvalues = FALSE)
-}
-
 make_climate_baseline_layer <- function(species_code, map_type) {
   current_row <- management_raster_lookup |>
     filter(

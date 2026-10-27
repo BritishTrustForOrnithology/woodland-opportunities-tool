@@ -308,11 +308,8 @@ ui <- fluidPage(
               ),
               tags$p(
                 "The 'Case studies' tab gives two worked examples of what the ",
-                "tool can show. On the 'Woodland expansion' tab, species maps can ",
-                "also be shown as a confidence layer, which indicates where the ",
-                "direction of predicted change is consistent across model ",
-                "resamples, and each species has a model reliability note based ",
-                "on spatial cross-validation."
+                "tool can show. On the 'Woodland expansion' tab, each species has a ",
+                "model reliability note based on spatial cross-validation."
               )
             ),
             accordion_panel(
@@ -786,17 +783,8 @@ ui <- fluidPage(
         "The map shows predicted change from the baseline for the same climate ",
         "period. Change is shown relative to a typical high abundance for the ",
         "selected species or index. Red shows an increase and blue shows a decrease. All ",
-        "maps use a scale from −50% to +50%."
-      ),
-      tags$p(
-        tags$strong("Showing confidence. "),
-        "For individual species, choose 'Confidence in direction of change' ",
-        "to map the share of model resamples in which abundance increases ",
-        "(near 1 means a consistent increase, near 0 a consistent decrease, ",
-        "near 0.5 an uncertain direction), or hide places where fewer than ",
-        "90% of resamples agree. This reflects uncertainty in the fitted ",
-        "models only. The model reliability note under the controls shows ",
-        "how well each species' model predicts in new regions."
+        "maps use a scale from −50% to +50%. The model reliability note under ",
+        "the controls shows how well each species' model predicts in new regions."
       )
     ),
     layout_columns(
@@ -821,26 +809,6 @@ ui <- fluidPage(
           "Scenario",
           choices = management_map_scenario_choices_named,
           selected = "broadleaved_expansion"
-        ),
-        radioButtons(
-          "management_display",
-          "Map shows",
-          choices = c(
-            "Predicted change" = "change",
-            "Confidence in direction of change" = "confidence"
-          ),
-          selected = "change"
-        ),
-        checkboxInput(
-          "management_hide_uncertain",
-          "Hide places where the direction of change is uncertain",
-          value = FALSE
-        ),
-        tags$p(
-          class = "form-text",
-          "Confidence layers are available for individual species, not the ",
-          "grouped indices. 'Uncertain' means fewer than 90% of model ",
-          "resamples agree on whether abundance rises or falls."
         ),
         actionButton(
           "run_management_scenario",
@@ -1978,55 +1946,15 @@ server <- function(input, output, session) {
       round(lyr$summary$mean_prediction[[1]], 5)
     )
 
-    wants_confidence <- identical(input$management_display, "confidence")
-    wants_hide <- isTRUE(input$management_hide_uncertain)
-    uncertainty_layer <- if (wants_confidence || wants_hide) {
-      make_management_uncertainty_layer(
-        input$management_species,
-        input$management_climate,
-        input$management_scenario
-      )
-    }
-
-    if ((wants_confidence || wants_hide) && is.null(uncertainty_layer)) {
-      showNotification(
-        paste0(
-          "Confidence layers are not available for this selection. They ",
-          "cover individual species, not the grouped indices."
-        ),
-        type = "warning",
-        duration = 8
-      )
-      wants_confidence <- FALSE
-      wants_hide <- FALSE
-    }
-
     species_label <- lyr$summary$species_name[[1]]
-    display_raster <- lyr$raster
-    display_palette <- lyr$palette
-    legend_values <- c(-lyr$display_limit, lyr$display_limit)
     legend_title <- absolute_change_legend_title(species_label)
-
-    if (wants_confidence) {
-      display_raster <- uncertainty_layer$raster
-      display_palette <- uncertainty_layer$palette
-      legend_values <- c(0, 1)
-      legend_title <- paste0(
-        species_label, ": share of model resamples with an increase"
-      )
-    } else if (wants_hide) {
-      display_raster <- hide_uncertain_cells(
-        lyr$raster,
-        uncertainty_layer$raster
-      )
-    }
 
     leafletProxy("management_map", session) |>
       clearGroup("Prediction") |>
       clearControls() |>
       addRasterImage(
-        display_raster,
-        colors = display_palette,
+        lyr$raster,
+        colors = lyr$palette,
         layerId = "management_prediction_raster",
         opacity = input$management_opacity,
         project = FALSE,
@@ -2035,8 +1963,8 @@ server <- function(input, output, session) {
       ) |>
       addLegend(
         position = "bottomright",
-        pal = display_palette,
-        values = legend_values,
+        pal = lyr$palette,
+        values = c(-lyr$display_limit, lyr$display_limit),
         title = legend_title,
         opacity = input$management_opacity
       ) |>
