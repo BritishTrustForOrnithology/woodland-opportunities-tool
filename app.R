@@ -288,10 +288,6 @@ ui <- fluidPage(
               )
             ),
             accordion_panel(
-              "Woodland bird indices",
-              woodland_index_explanation()
-            ),
-            accordion_panel(
               "Limitations",
               tags$div(
                 class = "prediction-caveat",
