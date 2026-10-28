@@ -1312,23 +1312,14 @@ ui <- fluidPage(
                 "climate-driven gain (chart below)."
               )
             ),
-            tags$h5("Predicted Willow Warbler abundance by band of northing"),
             plotOutput("cs_ww_plot", height = "460px"),
             tags$p(
               class = "form-text",
-              tags$strong("How to read the chart. "),
-              "Bars show predicted Willow Warbler abundance, summed across ",
-              "all tetrads in each band of northing, as a percentage of the ",
-              "current GB total, so each band's grey bar shows how much of ",
-              "the population it holds. Labels above the bars give the change ",
-              "against the same band's 2021–2040 baseline (first bar): the ",
-              "climate effect alone (dark grey bar) and the net effect of the ",
-              "climate and 40 ha of woodland added to every eligible tetrad ",
-              "(green bars). Percentage changes are proportions of each band's ",
-              "own baseline, so the largest percentage gains are in bands that ",
-              "start with the least abundance; the bars show the absolute ",
-              "amounts. Woodland is added only to eligible tetrads, whose ",
-              "number is shown under each band."
+              "Predicted Willow Warbler abundance by band of northing, ",
+              "as a percentage of the current (2021–2040) GB total, with up ",
+              "to 40 ha of woodland added to every eligible tetrad in the ",
+              "woodland scenarios. Labels give the change against each band's ",
+              "2021–2040 baseline. Eligible tetrads are shown under each band."
             )
           )
         )
@@ -1437,27 +1428,17 @@ ui <- fluidPage(
                 "classes. For other areas use the Select an area tab."
               )
             ),
+            plotOutput("cs_sc_plot", height = "460px"),
             tags$p(
               class = "form-text",
-              tags$strong("Gain: "),
-              "the percentage change in the bird index summed over every ",
-              "tetrad in the area, compared with the baseline for the same ",
-              "area under current climate, when up to 40 ha of the woodland ",
-              "type is added to every eligible tetrad. It reflects both the ",
-              "size of the gain and how much of the area is eligible. ",
-              tags$strong("Ancient-type"), " is the Mature woodland bird ",
-              "index under structurally complex woodland and ",
-              tags$strong("shrub-stage"), " is the Shrub-favouring bird ",
-              "index under low-canopy young woodland, both under current ",
-              "climate. ", tags$strong("High Curlew class: "),
-              "share of tetrads in class 4 or 5."
-            ),
-            tags$h5(
-              "Ancient-type woodland gains most in the west; shrub-stage ",
-              "woodland gains most in the east, where there is more Curlew ",
-              "priority land"
-            ),
-            plotOutput("cs_sc_plot", height = "460px")
+              "Example Scottish local authorities in the west and east. ",
+              "Left: percentage gain in the Mature woodland bird index under ",
+              "ancient-type woodland and in the Shrub-favouring bird index ",
+              "under shrub-stage woodland, current climate, with up to 40 ha ",
+              "added to every eligible tetrad, relative to each area's ",
+              "baseline. Right: percentage of tetrads in the High or Very ",
+              "high Curlew classes."
+            )
           )
         )
       )
