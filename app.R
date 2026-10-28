@@ -1276,7 +1276,7 @@ ui <- fluidPage(
                   "compare them side by side."
                 ),
                 tags$li(
-                  "Check the ", tags$strong("Limitations"), " panel before ",
+                  "Check the ", tags$strong("Limitations"), " panel on the map tabs before ",
                   "drawing conclusions. Willow Warbler is the best-performing ",
                   "species in the spatial validation, but the maps are still ",
                   "exploratory."
@@ -1476,19 +1476,6 @@ ui <- fluidPage(
             ),
             plotOutput("cs_sc_plot", height = "460px")
           )
-        )
-      )
-    ),
-    accordion(
-      class = "map-guidance-accordion",
-      open = FALSE,
-      accordion_panel(
-        "Limitations",
-        tags$div(
-          class = "prediction-caveat",
-          role = "note",
-          limitations_paragraphs(),
-          wader_comparison_limitations_paragraphs()
         )
       )
     )
