@@ -361,13 +361,9 @@ ui <- fluidPage(
               "Cambridge Conservation Initiative"
             ),
             "."
-          )
-        )
-      ),
-      card(
-        card_header(tags$strong("Contact")),
-        card_body(
+          ),
           tags$p(
+            "Contact: ",
             tags$a(
               href = "mailto:david.jarrett@bto.org",
               "david.jarrett@bto.org"
@@ -375,7 +371,7 @@ ui <- fluidPage(
           )
         )
       ),
-      col_widths = c(6, 6)
+      col_widths = 12
     )
   ),
 
