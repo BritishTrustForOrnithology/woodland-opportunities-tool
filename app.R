@@ -190,6 +190,7 @@ map_guidance_accordion <- function(
   ...,
   include_woodland_indices = TRUE,
   include_wader_indices = FALSE,
+  include_limitations = TRUE,
   limitations_content = limitations_paragraphs()
 ) {
   accordion(
@@ -218,14 +219,16 @@ map_guidance_accordion <- function(
         )
       )
     },
-    accordion_panel(
-      "Limitations",
-      tags$div(
-        class = "prediction-caveat",
-        role = "note",
-        limitations_content
+    if (isTRUE(include_limitations)) {
+      accordion_panel(
+        "Limitations",
+        tags$div(
+          class = "prediction-caveat",
+          role = "note",
+          limitations_content
+        )
       )
-    )
+    }
   )
 }
 
@@ -1181,7 +1184,8 @@ ui <- fluidPage(
         "predict that block. The diagnostics table summarises how well each model ",
         "predicts in places it has not seen."
       ),
-      include_woodland_indices = FALSE
+      include_woodland_indices = FALSE,
+      include_limitations = FALSE
     ),
     layout_columns(
       card(
