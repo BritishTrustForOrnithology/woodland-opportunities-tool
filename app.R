@@ -1139,12 +1139,13 @@ ui <- fluidPage(
           tableOutput("uncertainty_diagnostics_table"),
           tags$p(
             class = "form-text",
-            "Model performance from pooled out-of-fold predictions under ",
-            "spatial cross-validation. CV R² is the out-of-sample variance ",
-            "explained; Spearman ρ is the correspondence between observed and ",
-            "predicted spatial rankings; the reliability rating is based on ",
-            "Spearman ρ: higher (≥ 0.50), moderate (0.35–0.49) or lower ",
-            "(< 0.35). The grouped woodland bird indices are rated mixed ",
+            "Each model was tested on blocks of land it had not seen. ",
+            "CV R² is the share of the variation in abundance between places ",
+            "that the model explains (higher is better). Spearman ρ shows ",
+            "how well the model ranks places from low to high abundance (1 is ",
+            "a perfect match). The reliability rating is based on Spearman ρ: ",
+            "higher (0.50 or more), moderate (0.35–0.49) or lower (below ",
+            "0.35). The grouped woodland bird indices are rated mixed ",
             "because they combine species with different ratings."
           )
         )
