@@ -1255,9 +1255,8 @@ ui <- fluidPage(
                 "waders, such as Curlew?"
               ),
               tags$p(
-                "Scotland is divided into four quadrants by the 300 km easting ",
-                "and 800 km northing lines of the British National Grid: ",
-                "north-west, north-east, south-west and south-east. 'High ",
+                "Here 'west' and 'east' are the Scottish land west and east of ",
+                "the 300 km easting line of the British National Grid. 'High ",
                 "wader class' means class 4 or 5 (High or Very high) in the ",
                 "breeding-wader maps (Calladine et al., 2022)."
               )
@@ -1274,7 +1273,7 @@ ui <- fluidPage(
                   "ancient-type scenario), then the Shrub-favouring bird ",
                   "index under ", tags$em("Low-canopy young woodland"),
                   " (the shrub-stage scenario). Zoom to Scotland and compare ",
-                  "the quadrants."
+                  "the west and east."
                 ),
                 tags$li(
                   "On ", tags$strong("Wader comparison"), ", set one map to ",
@@ -1304,34 +1303,30 @@ ui <- fluidPage(
             tags$ul(
               tags$li(
                 tags$strong("Ancient-type and shrub-stage woodland favour ",
-                            "different sides. "),
+                            "different areas. "),
                 "Adding up to 40 ha of structurally complex (ancient-type) ",
                 "woodland to every eligible tetrad raises the Mature woodland ",
-                "bird index more in the west, especially the south-west, than ",
-                "in the east. Adding the ",
+                "bird index most in the example western areas. Adding the ",
                 "same area of low-canopy young (shrub-stage) woodland raises ",
-                "the Shrub-favouring bird index much more in the east than ",
-                "in the west (table below), and some local authorities ",
-                "differ strongly between the two."
+                "the Shrub-favouring bird index much more in the example ",
+                "eastern areas (table below)."
               ),
               tags$li(
                 tags$strong(
-                  "The east overlaps far more with wader priority areas. "
+                  "The east overlaps more with wader priority areas. "
                 ),
-                "A much larger share of tetrads in the north-east than in ",
-                "the other quadrants is in the high Curlew classes (table ",
-                "below). Gains for woodland birds there therefore need ",
-                "checking against wader maps, while much of the west has ",
-                "little overlap."
+                "The example eastern areas have a larger share of tetrads in ",
+                "the high Curlew classes than the western areas, which have ",
+                "almost none (table below). Gains for woodland birds in the ",
+                "east therefore need checking against wader maps."
               ),
               tags$li(
                 tags$strong("Target areas can be compared. "),
-                "The table gives, for each quadrant and for example ",
-                "strategic nature areas (local authorities) within it, ",
-                "the gain under each scenario and how much of the area is ",
-                "in the high Curlew classes. The local authorities shown ",
-                "are those where the two scenarios differ most. For other ",
-                "areas use Strategic nature areas or Custom area."
+                "The table gives, for example strategic nature areas (local ",
+                "authorities) in the west and east, the gain under each ",
+                "scenario and how much of the area is in the high Curlew ",
+                "classes. For other areas use Strategic nature areas or ",
+                "Custom area."
               )
             ),
             tags$p(
@@ -1342,26 +1337,6 @@ ui <- fluidPage(
               "area under current climate, when up to 40 ha of the woodland ",
               "type is added to every eligible tetrad. It reflects both the ",
               "size of the gain and how much of the area is eligible. ",
-              tags$strong("Quadrant: "),
-              "north or south of the 800 km northing line and west or east ",
-              "of the 300 km easting line. Each local authority is listed ",
-              "under the quadrant that holds most of its tetrads (",
-              paste0(
-                case_study_data$la_quad$Area[
-                  case_study_data$la_quad$`Quadrant share (%)` < 80
-                ],
-                ", ",
-                formatC(
-                  case_study_data$la_quad$`Quadrant share (%)`[
-                    case_study_data$la_quad$`Quadrant share (%)` < 80
-                  ],
-                  format = "f", digits = 0
-                ),
-                "%",
-                collapse = "; "
-              ),
-              "). "
-              ,
               tags$strong("Ancient-type"), " is the Mature woodland bird ",
               "index under structurally complex woodland and ",
               tags$strong("shrub-stage"), " is the Shrub-favouring bird ",
@@ -1430,48 +1405,45 @@ server <- function(input, output, session) {
   output$cs_sc_table <- renderTable({
     mature <- "Mature woodland bird index"
     shrub <- "Shrub-favouring bird index"
-    quad <- case_study_data$scot_quad
-    quad <- quad[quad$climate_id == "current", ]
     la <- case_study_data$scot_la
     la <- la[la$climate_id == "current", ]
-    qc <- case_study_data$quad_counts
     wader <- case_study_data$la_wader
-    laq <- case_study_data$la_quad
     curlew <- "Curlew class high or very high (%)"
+    groups <- list(
+      West = c("Argyll and Bute", "North Ayrshire"),
+      East = c("Angus", "Aberdeenshire", "Scottish Borders")
+    )
 
-    pick <- function(d, unit, scenario, area) {
-      rows <- d[d$unit_label == unit & d$scenario_id == scenario, ]
+    pick <- function(unit, scenario, area) {
+      rows <- la[la$unit_label == unit & la$scenario_id == scenario, ]
       rows$change_pct[match(area, rows$grp)]
     }
-    pct0 <- function(x) paste0(formatC(x, format = "f", digits = 0), "%")
-    build <- function(area, label, tetrads, d, high) {
-      data.frame(
-        Area = label,
-        Tetrads = format(tetrads, big.mark = ","),
-        `Ancient-type: Mature index` =
-          cs_pct(pick(d, mature, "ancient_type_expansion", area)),
-        `Shrub-stage: Shrub-favouring index` =
-          cs_pct(pick(d, shrub, "scattered_regeneration", area)),
-        `High Curlew class` = pct0(high),
-        check.names = FALSE
-      )
-    }
 
-    do.call(rbind, lapply(
-      c("North-west", "North-east", "South-west", "South-east"),
-      function(q) {
-        areas <- laq$Area[laq$Quadrant == q]
-        areas <- areas[order(-wader[[curlew]][match(areas, wader$Area)])]
-        rbind(
-          build(q, q, qc$Tetrads[qc$Quadrant == q], quad,
-                qc[[curlew]][qc$Quadrant == q]),
-          build(areas, paste0("  ", areas),
-                wader$Tetrads[match(areas, wader$Area)], la,
-                wader[[curlew]][match(areas, wader$Area)])
+    do.call(rbind, lapply(names(groups), function(g) {
+      areas <- groups[[g]]
+      rbind(
+        data.frame(
+          Area = paste0("<strong>", g, "</strong>"),
+          `Ancient-type: Mature index` = "",
+          `Shrub-stage: Shrub-favouring index` = "",
+          `High Curlew class` = "",
+          check.names = FALSE
+        ),
+        data.frame(
+          Area = paste0("&nbsp;&nbsp;", areas),
+          `Ancient-type: Mature index` =
+            cs_pct(pick(mature, "ancient_type_expansion", areas)),
+          `Shrub-stage: Shrub-favouring index` =
+            cs_pct(pick(shrub, "scattered_regeneration", areas)),
+          `High Curlew class` = paste0(
+            formatC(wader[[curlew]][match(areas, wader$Area)],
+                    format = "f", digits = 0), "%"
+          ),
+          check.names = FALSE
         )
-      }
-    ))
-  }, align = "l", striped = TRUE, spacing = "s")
+      )
+    }))
+  }, align = "l", striped = TRUE, spacing = "s", sanitize.text.function = identity)
 
   # ----------------------------
   # Linked wader and woodland bird index comparison maps
