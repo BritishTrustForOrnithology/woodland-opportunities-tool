@@ -69,7 +69,7 @@ limitations_paragraphs <- function() {
       "Some future-climate predictions are for combinations of temperature ",
       "and rainfall that are not currently experienced in Britain. These are ",
       "extrapolations and may be less reliable. The climate novelty map on the ",
-      "Climate baselines tab shows where this applies."
+      "Uncertainty tab shows where this applies."
     ),
     tags$p(
       "Additionally, this tool does not assess whether woodland creation or ",
@@ -426,15 +426,8 @@ ui <- fluidPage(
         "population would be a different quantity."
       ),
       tags$p(
-        tags$strong("Climate novelty. "),
-        "This map applies to all species. For each tetrad it counts how many ",
-        "tetrads in 2021–2040 have a similar March–July temperature and ",
-        "rainfall to that tetrad's projected 2061–2080 climate (within 0.25 °C ",
-        "and 25 mm). Dark red means no tetrad has a similar climate today, so ",
-        "the models are predicting outside the climates they were fitted to ",
-        "and future-climate results there are less reliable. Green means the ",
-        "future climate is already common. About 12% of tetrads have no ",
-        "analogue. Habitat is not considered here."
+        "Where future-climate predictions are less reliable is shown on the ",
+        tags$em("Uncertainty"), " tab."
       )
     ),
     layout_columns(
@@ -454,8 +447,7 @@ ui <- fluidPage(
             choices = c(
               "Current climate" = "current",
               "2061–2080 climate" = "future_2061_2080",
-              "Relative change" = "relative_change",
-              "Climate novelty in 2061–2080 (all species)" = "climate_novelty"
+              "Relative change" = "relative_change"
             ),
             selected = "current"
           ),
@@ -1146,6 +1138,63 @@ ui <- fluidPage(
   ),
 
   nav_panel(
+    "Uncertainty",
+    map_guidance_accordion(
+      title = "About the uncertainty information",
+      tags$p(
+        "Predictions from this tool are estimates. This tab brings together ",
+        "the two pieces of information that show how far to trust them: where ",
+        "the future climate is outside the conditions the models were fitted ",
+        "to, and how well each species' model predicts in places it has not ",
+        "seen."
+      ),
+      tags$p(
+        tags$strong("Climate novelty. "),
+        "This map applies to all species. For each tetrad it counts how many ",
+        "tetrads in 2021–2040 have a similar March–July temperature and ",
+        "rainfall to that tetrad's projected 2061–2080 climate (within 0.25 °C ",
+        "and 25 mm). Dark red means no tetrad has a similar climate today, so ",
+        "the models are predicting outside the climates they were fitted to ",
+        "and future-climate results there are less reliable. Green means the ",
+        "future climate is already common. About 12% of tetrads have no ",
+        "analogue. The map considers climate only."
+      ),
+      tags$p(
+        tags$strong("Model diagnostics. "),
+        "Each species model was tested by spatial cross-validation: the model ",
+        "was refitted without one block of land (50 × 50 km) and used to ",
+        "predict that block. CV R² is the share of variation explained in the ",
+        "withheld blocks. CV Spearman ρ is how well the predicted ranking of ",
+        "places matches the observed ranking. RMSE is the typical prediction ",
+        "error on the Bird Atlas abundance scale and is not comparable between ",
+        "species. The reliability rating is a plain-language reading of ",
+        "Spearman ρ: Higher (0.50 or more), Moderate (0.35 to 0.49) or Lower ",
+        "(below 0.35). The grouped woodland bird indices are rated Mixed ",
+        "because they combine species with different ratings."
+      ),
+      include_woodland_indices = FALSE
+    ),
+    layout_columns(
+      card(
+        card_header(tags$strong("Climate novelty in 2061–2080 (all species)")),
+        leafletOutput("uncertainty_novelty_map", height = 640)
+      ),
+      card(
+        card_header(tags$strong("Model diagnostics")),
+        card_body(
+          tableOutput("uncertainty_diagnostics_table"),
+          tags$p(
+            class = "form-text",
+            "A tick shows that the woodland structure variable is in the ",
+            "species' final model."
+          )
+        )
+      ),
+      col_widths = c(6, 6)
+    )
+  ),
+
+  nav_panel(
     "Case studies",
     tags$p(
       class = "tab-intro",
@@ -1368,7 +1417,7 @@ ui <- fluidPage(
                 "than mature woodland, so shrub-favouring birds and waders could ",
                 "co-exist in the east, while mature woodland birds are favoured ",
                 "in the west. In the west, check the climate novelty map on the ",
-                "Climate baselines tab: about a third of Argyll and Bute has a ",
+                "Uncertainty tab: about a third of Argyll and Bute has a ",
                 "2061–2080 climate with no current analogue, so predictions ",
                 "there are less reliable."
               ),
@@ -1439,6 +1488,42 @@ server <- function(input, output, session) {
   # ----------------------------
   # Case studies
   # ----------------------------
+
+  output$uncertainty_novelty_map <- renderLeaflet({
+    layer <- make_climate_novelty_layer()
+    leaflet(
+      options = leafletOptions(
+        minZoom = 5,
+        maxZoom = 12,
+        zoomSnap = 1,
+        preferCanvas = TRUE,
+        maxBounds = list(
+          list(uk_bounds$ymin, uk_bounds$xmin),
+          list(uk_bounds$ymax, uk_bounds$xmax)
+        ),
+        maxBoundsViscosity = 1.0
+      )
+    ) |>
+      add_app_basemaps(default = "OpenStreetMap") |>
+      addRasterImage(
+        layer$raster,
+        colors = layer$palette,
+        opacity = 0.8,
+        project = FALSE,
+        group = "Climate novelty"
+      ) |>
+      add_climate_baseline_legend(layer, opacity = 0.9) |>
+      addLayersControl(
+        baseGroups = app_basemap_groups,
+        overlayGroups = "Climate novelty",
+        options = layersControlOptions(collapsed = TRUE)
+      )
+  })
+
+  output$uncertainty_diagnostics_table <- renderTable({
+    model_diagnostics_display()
+  }, align = "l", striped = TRUE, spacing = "s",
+  sanitize.text.function = identity)
 
   output$cs_ww_plot <- renderPlot({
     cs_ww_context_plot(
@@ -1798,17 +1883,11 @@ server <- function(input, output, session) {
       input$climate_comparison_species,
       input$climate_baseline_map_type
     )
-    display_climate_layer(
-      lyr,
-      keep_abundance_summary = !identical(
-        input$climate_baseline_map_type, "climate_novelty"
-      )
-    )
+    display_climate_layer(lyr)
   }, ignoreInit = TRUE)
 
   output$climate_reliability_note <- renderUI({
     req(input$climate_comparison_species)
-    req(!identical(input$climate_baseline_map_type, "climate_novelty"))
     model_reliability_note(input$climate_comparison_species)
   })
 

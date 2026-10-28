@@ -444,16 +444,16 @@ make_management_prediction_layer <- function(
 # Table 2). The reliability bands are a plain-language reading of the rank
 # correlation between observed and predicted abundance in withheld regions.
 model_cv_performance <- tibble::tribble(
-  ~species, ~cv_r2, ~cv_spearman,
-  "BF", 0.07, 0.36,
-  "GW", 0.09, 0.36,
-  "MT", 0.10, 0.33,
-  "RT", 0.19, 0.38,
-  "ST", 0.16, 0.47,
-  "SF", 0.06, 0.25,
-  "TP", 0.12, 0.37,
-  "WW", 0.25, 0.64,
-  "WO", 0.01, 0.22
+  ~species, ~young_low_canopy, ~patch_size, ~canopy_roughness, ~cv_r2, ~cv_spearman, ~rmse,
+  "BF", TRUE, TRUE, TRUE, 0.07, 0.36, 0.84,
+  "GW", TRUE, TRUE, TRUE, 0.09, 0.36, 0.67,
+  "MT", TRUE, TRUE, FALSE, 0.10, 0.33, 0.37,
+  "RT", FALSE, TRUE, FALSE, 0.19, 0.38, 0.67,
+  "ST", TRUE, TRUE, TRUE, 0.16, 0.47, 1.65,
+  "SF", TRUE, TRUE, TRUE, 0.06, 0.25, 0.54,
+  "TP", TRUE, TRUE, TRUE, 0.12, 0.37, 0.62,
+  "WW", TRUE, TRUE, TRUE, 0.25, 0.64, 3.67,
+  "WO", TRUE, TRUE, TRUE, 0.01, 0.22, 0.34
 ) |>
   mutate(
     reliability = case_when(
@@ -462,6 +462,34 @@ model_cv_performance <- tibble::tribble(
       TRUE ~ "Lower"
     )
   )
+
+# Model diagnostics for the Uncertainty tab (manuscript Table 2), with the
+# reliability rating shown as the same coloured pill used on the maps. Returns
+# an HTML-ready data frame (render with sanitize.text.function = identity).
+model_diagnostics_display <- function() {
+  tick <- function(x) ifelse(x, "✓", "—")
+  names_by_code <- stats::setNames(
+    names(climate_species_choices_named), unname(climate_species_choices_named)
+  )
+  data.frame(
+    Species = names_by_code[model_cv_performance$species],
+    `Young low-canopy woodland` = tick(model_cv_performance$young_low_canopy),
+    `Mean patch size` = tick(model_cv_performance$patch_size),
+    `Canopy roughness` = tick(model_cv_performance$canopy_roughness),
+    `CV R²` = formatC(model_cv_performance$cv_r2, format = "f", digits = 2),
+    `CV Spearman ρ` = formatC(
+      model_cv_performance$cv_spearman, format = "f", digits = 2
+    ),
+    RMSE = formatC(model_cv_performance$rmse, format = "f", digits = 2),
+    `Reliability rating` = sub(
+      "Model reliability: ", "",
+      vapply(model_cv_performance$species, reliability_badge, character(1)),
+      fixed = TRUE
+    ),
+    check.names = FALSE,
+    stringsAsFactors = FALSE
+  )
+}
 
 woodland_index_species_members <- list(
   COMPOSITE = c("BF", "SF", "RT", "MT", "ST", "WO", "WW", "GW", "TP"),
