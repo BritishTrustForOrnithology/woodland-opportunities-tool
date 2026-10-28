@@ -1802,7 +1802,8 @@ server <- function(input, output, session) {
       climate_proxy,
       lyr,
       input$climate_comparison_opacity
-    )
+    ) |>
+      add_reliability_badge(lyr$reliability_code)
 
     climate_proxy |>
       addLayersControl(
@@ -1914,12 +1915,10 @@ server <- function(input, output, session) {
         position = "bottomright",
         pal = lyr$palette,
         values = c(-lyr$display_limit, lyr$display_limit),
-        title = paste0(
-          absolute_change_legend_title(lyr$summary$species_name[[1]]), "<br>",
-          reliability_badge("BF")
-        ),
+        title = absolute_change_legend_title(lyr$summary$species_name[[1]]),
         opacity = 0.65
       ) |>
+      add_reliability_badge("BF") |>
       addLayersControl(
         baseGroups = app_basemap_groups,
         overlayGroups = "Prediction",
@@ -1963,10 +1962,7 @@ server <- function(input, output, session) {
     )
 
     species_label <- lyr$summary$species_name[[1]]
-    legend_title <- paste0(
-      absolute_change_legend_title(species_label), "<br>",
-      reliability_badge(input$management_species)
-    )
+    legend_title <- absolute_change_legend_title(species_label)
 
     leafletProxy("management_map", session) |>
       clearGroup("Prediction") |>
@@ -1987,6 +1983,7 @@ server <- function(input, output, session) {
         title = legend_title,
         opacity = input$management_opacity
       ) |>
+      add_reliability_badge(input$management_species) |>
       addLayersControl(
         baseGroups = app_basemap_groups,
         overlayGroups = "Prediction",
@@ -2991,14 +2988,12 @@ server <- function(input, output, session) {
         position = "bottomright",
         pal = lyr$palette,
         values = c(-lyr$display_limit, lyr$display_limit),
-        title = paste0(
-          htmltools::htmlEscape(
-            absolute_change_legend_title(lyr$summary$species_name[[1]])
-          ),
-          "<br>", reliability_badge("BF")
+        title = htmltools::htmlEscape(
+          absolute_change_legend_title(lyr$summary$species_name[[1]])
         ),
         opacity = 0.65
       ) |>
+      add_reliability_badge("BF") |>
       addLayersControl(
         baseGroups = app_basemap_groups,
         overlayGroups = c("Prediction"),
@@ -3054,14 +3049,12 @@ server <- function(input, output, session) {
         position = "bottomright",
         pal = lyr$palette,
         values = c(-lyr$display_limit, lyr$display_limit),
-        title = paste0(
-          htmltools::htmlEscape(
-            absolute_change_legend_title(lyr$summary$species_name[[1]])
-          ),
-          "<br>", reliability_badge(input$tow_species)
+        title = htmltools::htmlEscape(
+          absolute_change_legend_title(lyr$summary$species_name[[1]])
         ),
         opacity = input$tow_opacity
       ) |>
+      add_reliability_badge(input$tow_species) |>
       addLayersControl(
         baseGroups = app_basemap_groups,
         overlayGroups = c("Prediction"),

@@ -509,6 +509,20 @@ reliability_badge <- function(species_code) {
   )
 }
 
+# Adds the reliability pill as its own control in the bottom-left corner,
+# away from the legend. Does nothing when there is no species code.
+add_reliability_badge <- function(map, species_code) {
+  if (is.null(species_code) || length(species_code) != 1) return(map)
+  badge <- reliability_badge(species_code)
+  if (!nzchar(badge)) return(map)
+  leaflet::addControl(
+    map,
+    html = badge,
+    position = "bottomleft",
+    className = "info legend reliability-control"
+  )
+}
+
 model_reliability_note <- function(species_code) {
   if (species_code %in% names(woodland_index_species_members)) {
     members <- woodland_index_species_members[[species_code]]
@@ -660,9 +674,8 @@ make_climate_baseline_layer <- function(species_code, map_type) {
       raster = selected_raster,
       palette = abundance_palette,
       legend_values = c(0, abundance_limit),
-      legend_title = paste0(
-        "Relative Abundance<br>", reliability_badge(species_code)
-      ),
+      legend_title = "Relative Abundance",
+      reliability_code = species_code,
       legend_mode = "relative_abundance",
       species_name = selected_row$species_name[[1]],
       map_label = if (map_type == "current") "Current climate" else "2061–2080 climate",
@@ -697,10 +710,8 @@ make_climate_baseline_layer <- function(species_code, map_type) {
       clamped_palette
     }),
     legend_values = c(-display_limit, display_limit),
-    legend_title = paste0(
-      "Change relative to typical high abundance (%)<br>",
-      reliability_badge(species_code)
-    ),
+    legend_title = "Change relative to typical high abundance (%)",
+    reliability_code = species_code,
     legend_mode = "numeric_change",
     species_name = current_row$species_name[[1]],
     map_label = "Relative change",
