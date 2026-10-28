@@ -1165,10 +1165,8 @@ ui <- fluidPage(
         "was refitted without one block of land (50 × 50 km) and used to ",
         "predict that block. CV R² is the share of variation explained in the ",
         "withheld blocks. CV Spearman ρ is how well the predicted ranking of ",
-        "places matches the observed ranking. RMSE is the typical prediction ",
-        "error on the Bird Atlas abundance scale and is not comparable between ",
-        "species. The reliability rating is a plain-language reading of ",
-        "Spearman ρ: Higher (0.50 or more), Moderate (0.35 to 0.49) or Lower ",
+        "places matches the observed ranking. The reliability rating is a ",
+        "plain-language reading of Spearman ρ: Higher (0.50 or more), Moderate (0.35 to 0.49) or Lower ",
         "(below 0.35). The grouped woodland bird indices are rated Mixed ",
         "because they combine species with different ratings."
       ),

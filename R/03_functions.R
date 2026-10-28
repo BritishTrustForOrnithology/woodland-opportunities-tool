@@ -444,16 +444,16 @@ make_management_prediction_layer <- function(
 # Table 2). The reliability bands are a plain-language reading of the rank
 # correlation between observed and predicted abundance in withheld regions.
 model_cv_performance <- tibble::tribble(
-  ~species, ~young_low_canopy, ~patch_size, ~canopy_roughness, ~cv_r2, ~cv_spearman, ~rmse,
-  "BF", TRUE, TRUE, TRUE, 0.07, 0.36, 0.84,
-  "GW", TRUE, TRUE, TRUE, 0.09, 0.36, 0.67,
-  "MT", TRUE, TRUE, FALSE, 0.10, 0.33, 0.37,
-  "RT", FALSE, TRUE, FALSE, 0.19, 0.38, 0.67,
-  "ST", TRUE, TRUE, TRUE, 0.16, 0.47, 1.65,
-  "SF", TRUE, TRUE, TRUE, 0.06, 0.25, 0.54,
-  "TP", TRUE, TRUE, TRUE, 0.12, 0.37, 0.62,
-  "WW", TRUE, TRUE, TRUE, 0.25, 0.64, 3.67,
-  "WO", TRUE, TRUE, TRUE, 0.01, 0.22, 0.34
+  ~species, ~young_low_canopy, ~patch_size, ~canopy_roughness, ~cv_r2, ~cv_spearman,
+  "BF", TRUE, TRUE, TRUE, 0.07, 0.36,
+  "GW", TRUE, TRUE, TRUE, 0.09, 0.36,
+  "MT", TRUE, TRUE, FALSE, 0.10, 0.33,
+  "RT", FALSE, TRUE, FALSE, 0.19, 0.38,
+  "ST", TRUE, TRUE, TRUE, 0.16, 0.47,
+  "SF", TRUE, TRUE, TRUE, 0.06, 0.25,
+  "TP", TRUE, TRUE, TRUE, 0.12, 0.37,
+  "WW", TRUE, TRUE, TRUE, 0.25, 0.64,
+  "WO", TRUE, TRUE, TRUE, 0.01, 0.22
 ) |>
   mutate(
     reliability = case_when(
@@ -480,7 +480,6 @@ model_diagnostics_display <- function() {
     `CV Spearman ρ` = formatC(
       model_cv_performance$cv_spearman, format = "f", digits = 2
     ),
-    RMSE = formatC(model_cv_performance$rmse, format = "f", digits = 2),
     `Reliability rating` = sub(
       "Model reliability: ", "",
       vapply(model_cv_performance$species, reliability_badge, character(1)),
