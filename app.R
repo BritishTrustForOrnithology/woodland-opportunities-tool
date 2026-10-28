@@ -1363,6 +1363,16 @@ ui <- fluidPage(
                 "east therefore need checking against wader maps."
               ),
               tags$li(
+                tags$strong("A large-scale strategy could combine both. "),
+                "Shrub-stage woodland may have less impact on breeding waders ",
+                "than mature woodland, so shrub-favouring birds and waders could ",
+                "co-exist in the east, while mature woodland birds are favoured ",
+                "in the west. In the west, check the climate novelty map on the ",
+                "Climate baselines tab: about a third of Argyll and Bute has a ",
+                "2061–2080 climate with no current analogue, so predictions ",
+                "there are less reliable."
+              ),
+              tags$li(
                 tags$strong("Target areas can be compared. "),
                 "The chart shows, for example strategic nature areas (local ",
                 "authorities) in the west and east, the gain under each ",
