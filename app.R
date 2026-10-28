@@ -277,9 +277,8 @@ ui <- fluidPage(
               ),
               tags$p(
                 "Users can view maps and extract predictions for predefined areas ",
-                "or areas they draw themselves. The tool does not show where land ",
-                "is suitable for planting or recommend planting in a particular ",
-                "place. Results should be considered alongside local ecological ",
+                "or areas they draw themselves. Results should be considered ",
+                "alongside local ecological ",
                 "knowledge and information about protected habitats, peat, soils, ",
                 "land ownership and other environmental and social constraints."
               )
@@ -296,11 +295,10 @@ ui <- fluidPage(
                 "climate period."
               ),
               tags$p(
-                "The scenarios do not predict where woodland will actually be ",
-                "created or what type of woodland will be planted. Instead, each ",
-                "scenario applies the same rules across all eligible areas in Great ",
-                "Britain, or across England for trees outside woodland. This allows ",
-                "users to examine the modelled effects within places of interest."
+                "Each scenario applies the same rules across all eligible areas ",
+                "in Great Britain, or across England for trees outside woodland, ",
+                "allowing users to examine the modelled effects within places of ",
+                "interest."
               ),
               tags$p(
                 tags$strong(.noWS = "outside", "View scenarios"), " has maps for the whole of Great ",
