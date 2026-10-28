@@ -1205,8 +1205,12 @@ extract_wader_class_summary <- function(polygon_4326) {
   cell_area <- terra::cellSize(raster_stack[[1]], unit = "km")
   names(cell_area) <- "cell_area_km2"
 
+  # Repair self-intersecting boundaries before extraction, before and after
+  # reprojection, so complex polygons do not stop the summary.
   polygon_vect <- terra::vect(
-    sf::st_transform(polygon_4326, terra::crs(raster_stack))
+    sf::st_make_valid(
+      sf::st_transform(sf::st_make_valid(polygon_4326), terra::crs(raster_stack))
+    )
   )
   extracted <- terra::extract(
     c(raster_stack, cell_area),

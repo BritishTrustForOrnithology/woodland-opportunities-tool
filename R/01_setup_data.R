@@ -286,7 +286,7 @@ if (length(missing_wader_comparison_rasters) > 0) {
 }
 
 wader_comparison_colours <- c(
-  "#ffffff", "#fee8c8", "#fdbb84", "#e34a33", "#7f0000"
+  "#ffffff", "#d0d1e6", "#a6bddb", "#3690c0", "#023858"
 )
 
 wader_class_values <- 1:5
@@ -608,7 +608,7 @@ tow_climate_labels <- c(
 tow_intervention_labels <- c(
   no_TOW_change = "Baseline",
   uniform_plus_5pct = "Widespread expansion",
-  targeted_minimum_5pct = "Targeted expansion"
+  targeted_minimum_5pct = "Expansion in least-wooded tetrads"
 )
 
 tow_scenario_order <- tow_scenario_register$scenario_id

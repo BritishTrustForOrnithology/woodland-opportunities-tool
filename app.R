@@ -66,9 +66,10 @@ limitations_paragraphs <- function() {
       "routes or in wintering areas."
     ),
     tags$p(
-      "Some future-climate predictions use temperatures outside the range ",
-      "currently experienced in Britain. These are extrapolations and may be ",
-      "less reliable."
+      "Some future-climate predictions are for combinations of temperature ",
+      "and rainfall that are not currently experienced in Britain. These are ",
+      "extrapolations and may be less reliable. The climate novelty map on the ",
+      "Climate baselines tab shows where this applies."
     ),
     tags$p(
       "Additionally, this tool does not assess whether woodland creation or ",
@@ -130,7 +131,9 @@ custom_area_limitations_paragraphs <- function() {
 woodland_index_explanation <- function() {
   tagList(
     tags$p(
-      "The grouped indices summarise predictions for several species. Before ",
+      "An index combines the predicted responses of several species into one ",
+      "measure; it is not a count of birds. The grouped indices summarise ",
+      "predictions for several species. Before ",
       "the species are combined, each is scaled against its own typical high ",
       "baseline abundance. Every species is then given equal weight, so the ",
       "most abundant species does not dominate the index."
@@ -260,9 +263,16 @@ ui <- fluidPage(
             accordion_panel(
               "Summary",
               tags$p(
+                tags$strong("The question it answers: "),
+                "if woodland or tree cover were increased in an area, how might ",
+                "declining woodland birds respond, now and under future climate ",
+                "conditions?"
+              ),
+              tags$p(
                 tags$em("Woodland Opportunities"),
-                " supports early-stage decisions about woodland creation and tree ",
-                "planting. It provides predictions of how nine declining woodland ",
+                " supports early-stage exploration of the potential consequences ",
+                "of woodland creation and tree planting. It provides predictions of ",
+                "how nine declining woodland ",
                 "bird species could respond to woodland expansion and, for six of ",
                 "these species, increased tree cover outside woodland. The climate ",
                 "and woodland-expansion predictions can also be viewed as three ",
@@ -277,6 +287,24 @@ ui <- fluidPage(
                 "place. Results should be considered alongside local ecological ",
                 "knowledge and information about protected habitats, peat, soils, ",
                 "land ownership and other environmental and social constraints."
+              ),
+              tags$p(
+                tags$strong("Example uses: "),
+                "compare how different woodland types affect the birds (",
+                tags$em("Woodland expansion"), "); compare places, such as a ",
+                "local authority or an area you draw (",
+                tags$em("Strategic nature areas"), ", ", tags$em("Custom area"),
+                "); check where benefits overlap with breeding-wader priority ",
+                "areas (", tags$em("Wader comparison"), "). The ",
+                tags$em("Case studies"), " tab works through two examples."
+              ),
+              tags$p(
+                tags$strong("Code and data: "),
+                tags$a(
+                  href = "https://github.com/davidjarrett4/woodland-opportunities",
+                  target = "_blank", rel = "noopener",
+                  "github.com/davidjarrett4/woodland-opportunities"
+                ), "."
               )
             ),
             accordion_panel(
@@ -392,7 +420,10 @@ ui <- fluidPage(
         "species or index. On the change map, red shows a predicted increase and blue ",
         "shows a predicted decrease. Change is shown relative to a typical high ",
         "abundance for that species. All change maps use a scale from −50% to ",
-        "+50%."
+        "+50%. For example, +20% means the predicted increase equals 20% of the ",
+        "abundance of a typically high-abundance tetrad; it is the change ",
+        "compared with that reference value, and a 20% rise in the local ",
+        "population would be a different quantity."
       ),
       tags$p(
         tags$strong("Climate novelty. "),
@@ -521,7 +552,9 @@ ui <- fluidPage(
         "The map shows predicted change from the baseline for the same climate ",
         "period. Change is shown relative to a typical high abundance for the ",
         "selected species or index. Red shows an increase and blue shows a decrease. All ",
-        "maps use a scale from −50% to +50%. The model reliability note under ",
+        "maps use a scale from −50% to +50%. For example, +20% means the ",
+        "predicted increase equals 20% of the abundance of a typically ",
+        "high-abundance tetrad. The model reliability note under ",
         "the controls shows how well each species' model predicts in new regions."
       )
     ),
@@ -588,7 +621,7 @@ ui <- fluidPage(
   ),
 
   nav_panel(
-    "Trees outside woodland",
+    "Trees outside woodland (England)",
     map_guidance_accordion(
       title = "About these scenarios",
       tags$p(
@@ -605,19 +638,16 @@ ui <- fluidPage(
       tags$ul(
         tags$li(
           tags$strong("Widespread expansion: "),
-          "increases tree canopy outside woodland by up to 20 hectares in every ",
-          "eligible 2 × 2 km tetrad. This is equivalent to 5% of the tetrad."
+          "increases tree canopy cover outside woodland by 5 percentage points ",
+          "in every 2 × 2 km tetrad in England (20 hectares in a complete ",
+          "tetrad), up to a maximum of 100% cover."
         ),
         tags$li(
-          tags$strong("Targeted expansion: "),
-          "applies the same increase, but only in the third of tetrads with the ",
-          "lowest existing woodland cover."
+          tags$strong("Expansion in least-wooded tetrads: "),
+          "in the third of English tetrads with the least existing woodland, ",
+          "raises tree canopy cover outside woodland to 5% wherever it is ",
+          "currently below 5%."
         )
-      ),
-      tags$p(
-        "In both scenarios, less than 20 hectares is added where existing ",
-        "woodland and tree cover outside woodland leave insufficient remaining ",
-        "area."
       ),
       tags$p(
         "The trees outside woodland scenarios do not use the same elevation, ",
@@ -628,7 +658,9 @@ ui <- fluidPage(
         "The map shows predicted change from the baseline for the same climate ",
         "period. Change is shown relative to a typical high abundance for the ",
         "selected species or index. Red shows an increase and blue shows a decrease. All ",
-        "maps use a scale from −50% to +50%."
+        "maps use a scale from −50% to +50%. For example, +20% means the ",
+        "predicted increase equals 20% of the abundance of a typically ",
+        "high-abundance tetrad."
       ),
       tags$p(
         "These are hypothetical modelling scenarios. They do not identify where ",
@@ -704,6 +736,16 @@ ui <- fluidPage(
         "This page is for land managers, project teams and planners who want ",
         "results for a place they define themselves, such as an estate, ",
         "catchment, landscape partnership area or project boundary."
+      ),
+      tags$p(
+        tags$strong("What to use the results for. "),
+        "Use them to compare options for your area: which woodland type is ",
+        "predicted to favour which species, how responses differ under the ",
+        "2061–2080 climate, and how your area compares with others you save. ",
+        "For example, a larger predicted response to low-canopy young woodland ",
+        "than to conifer woodland suggests that open, shrubby woodland stages ",
+        "suit the focal species better, which can inform the choice of ",
+        "woodland type or how long early stages are maintained in a plan."
       ),
       tags$p(
         "Draw an area on the map, give it a name and save it. You can save ",
@@ -2385,8 +2427,12 @@ server <- function(input, output, session) {
           )
       }),
       error = function(error) {
+        message("Wader-index extraction failed: ", conditionMessage(error))
         showNotification(
-          paste0("Wader-index extraction failed: ", conditionMessage(error)),
+          paste0(
+            "The wader summary could not be calculated for this area. ",
+            "Please try a different area, or reload the app and try again."
+          ),
           type = "error",
           duration = 10
         )
@@ -3193,8 +3239,12 @@ server <- function(input, output, session) {
       extract_wader_class_summary(area_polygon) |>
         mutate(area_name = .env$area_name, .before = 1),
       error = function(error) {
+        message("Wader-index extraction failed: ", conditionMessage(error))
         showNotification(
-          paste0("Wader-index extraction failed: ", conditionMessage(error)),
+          paste0(
+            "The wader summary could not be calculated for this area. ",
+            "Please try a different area, or reload the app and try again."
+          ),
           type = "error",
           duration = 10
         )
