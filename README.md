@@ -1,10 +1,12 @@
 # Woodland Opportunities
 
-An interactive R Shiny tool that supports early-stage decisions about woodland creation and tree planting. It shows how nine declining woodland bird species could respond to hypothetical woodland-expansion and trees-outside-woodland scenarios, under current and 2061â€“2080 climate, and lets users compare places, draw their own areas and download results.
+An interactive R Shiny tool that supports early-stage exploration of the potential consequences of woodland creation and tree planting. It shows how nine declining woodland bird species could respond to hypothetical woodland-expansion and trees-outside-woodland scenarios, under current and 2061â€“2080 climate, and lets users compare places, draw their own areas and download results.
 
 The scenarios are consistent hypothetical tests. They do not show where planting is suitable and are not recommendations for specific sites.
 
 Developed at the British Trust for Ornithology (BTO).
+
+**Live app:** https://bto-scotland.shinyapps.io/Woodland-opportunities/
 
 ## Run it locally
 
