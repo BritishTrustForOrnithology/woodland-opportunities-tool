@@ -38,7 +38,7 @@ An internet connection is needed for the map backgrounds (OpenStreetMap and Esri
 | `data/rasters/tow/` | Trees outside woodland rasters (England) |
 | `data/rasters/waders/` | Breeding-wader class rasters |
 | `data/rasters/climate/` | Climate novelty raster |
-| `data/case_studies/` | Summary tables used on the Case studies tab |
+| `data/case_studies/` | Summary data behind the charts on the Case studies tab |
 
 Do not rename files within `data/`: their relative paths are stored in the lookup tables and checked when the app starts.
 
