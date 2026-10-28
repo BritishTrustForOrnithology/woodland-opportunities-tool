@@ -1194,7 +1194,7 @@ ui <- fluidPage(
                 "With no new woodland, the 2061–2080 climate is predicted to ",
                 "reduce Willow Warbler abundance in southern England and ",
                 "increase it in northern Scotland, compared with 2021–2040 ",
-                "(table below)."
+                "(chart below)."
               ),
               tags$li(
                 tags$strong("Shrub-stage woodland is the strongest option. "),
@@ -1202,7 +1202,7 @@ ui <- fluidPage(
                 "woodland (10% of a tetrad) to every eligible tetrad raises ",
                 "predicted abundance far more than adding the same area of ",
                 "structurally complex (ancient-type) woodland, in every band ",
-                "of northing (table below)."
+                "of northing (chart below)."
               ),
               tags$li(
                 tags$strong(
@@ -1214,30 +1214,27 @@ ui <- fluidPage(
                 "added to every eligible tetrad, but stays far below it if ",
                 "the 40 ha is ancient-type woodland. In northern Scotland, ",
                 "the added young woodland increases abundance on top of the ",
-                "climate-driven gain (table below)."
+                "climate-driven gain (chart below)."
               )
             ),
+            tags$h5("Predicted Willow Warbler abundance by band of northing"),
+            plotOutput("cs_ww_plot", height = "460px"),
             tags$p(
               class = "form-text",
-              tags$strong("How to read the table. "),
-              "All values are percentage changes in Willow Warbler predicted ",
-              "abundance, summed across all tetrads in each band of northing. ",
-              "Woodland is added only to eligible tetrads, so the effect is ",
-              "diluted by tetrads where none can be added. ",
-              tags$strong("Climate effect: "), "2061–2080 against ",
-              "2021–2040, with no new woodland. ",
-              tags$strong("Ancient-type effect"), " and ",
-              tags$strong("Shrub-stage effect: "),
-              "2061–2080 with 40 ha of that woodland added, against ",
-              "2061–2080 without it (same climate). ",
-              tags$strong("Net: "), "2061–2080 with the woodland added, ",
-              "against 2021–2040 with no new woodland, so it combines the ",
-              "climate and woodland effects. ",
-              tags$strong("Colours: "),
-              "red is an increase and blue is a decrease; darker shades mean ",
-              "a larger change (under 25%, 25–49%, 50% or more)."
-            ),
-            tableOutput("cs_ww_table")
+              tags$strong("How to read the chart. "),
+              "Bars show predicted Willow Warbler abundance, summed across ",
+              "all tetrads in each band of northing, as a percentage of the ",
+              "current GB total, so each band's grey bar shows how much of ",
+              "the population it holds. Labels above the bars give the change ",
+              "against the same band's 2021–2040 baseline (first bar): the ",
+              "climate effect alone (dark grey bar) and the net effect of the ",
+              "climate and 40 ha of woodland added to every eligible tetrad ",
+              "(green bars). Percentage changes are proportions of each band's ",
+              "own baseline, so the largest percentage gains are in bands that ",
+              "start with the least abundance; the bars show the absolute ",
+              "amounts. Woodland is added only to eligible tetrads, whose ",
+              "number is shown under each band."
+            )
           )
         )
       ),
@@ -1312,7 +1309,7 @@ ui <- fluidPage(
                 "bird index most in the example western areas. Adding the ",
                 "same area of low-canopy young (shrub-stage) woodland raises ",
                 "the Shrub-favouring bird index much more in the example ",
-                "eastern areas (table below)."
+                "eastern areas (chart below)."
               ),
               tags$li(
                 tags$strong(
@@ -1320,12 +1317,12 @@ ui <- fluidPage(
                 ),
                 "The example eastern areas have a larger share of tetrads in ",
                 "the high Curlew classes than the western areas, which have ",
-                "almost none (table below). Gains for woodland birds in the ",
+                "almost none (chart below). Gains for woodland birds in the ",
                 "east therefore need checking against wader maps."
               ),
               tags$li(
                 tags$strong("Target areas can be compared. "),
-                "The table gives, for example strategic nature areas (local ",
+                "The chart shows, for example strategic nature areas (local ",
                 "authorities) in the west and east, the gain under each ",
                 "scenario and how much of the area is in the high Curlew ",
                 "classes. For other areas use Strategic nature areas or ",
@@ -1334,7 +1331,7 @@ ui <- fluidPage(
             ),
             tags$p(
               class = "form-text",
-              tags$strong("Total change: "),
+              tags$strong("Gain: "),
               "the percentage change in the bird index summed over every ",
               "tetrad in the area, compared with the baseline for the same ",
               "area under current climate, when up to 40 ha of the woodland ",
@@ -1347,7 +1344,12 @@ ui <- fluidPage(
               "climate. ", tags$strong("High Curlew class: "),
               "share of tetrads in class 4 or 5."
             ),
-            tableOutput("cs_sc_table")
+            tags$h5(
+              "Ancient-type woodland gains most in the west; shrub-stage ",
+              "woodland gains most in the east, where there is more Curlew ",
+              "priority land"
+            ),
+            plotOutput("cs_sc_plot", height = "460px")
           )
         )
       )
@@ -1386,67 +1388,16 @@ server <- function(input, output, session) {
   # Case studies
   # ----------------------------
 
-  output$cs_ww_table <- renderTable({
-    ww <- case_study_data$ww_table
-
-    data.frame(
-      `Northing band` = ww$Band,
-      `Climate effect` =
-        cs_shaded_pct(ww$`Climate change alone (%)`),
-      `Ancient-type effect` =
-        cs_shaded_pct(ww$fut_future_2061_2080_ancient_type_expansion),
-      `Shrub-stage effect` =
-        cs_shaded_pct(ww$fut_future_2061_2080_scattered_regeneration),
-      `Net: climate + ancient-type` =
-        cs_shaded_pct(ww$net_future_2061_2080_ancient_type_expansion),
-      `Net: climate + shrub-stage` =
-        cs_shaded_pct(ww$net_future_2061_2080_scattered_regeneration),
-      check.names = FALSE
+  output$cs_ww_plot <- renderPlot({
+    cs_ww_context_plot(
+      case_study_data$ww_context, case_study_data$ww_eligible,
+      case_study_data$ww_table
     )
-  }, align = "l", striped = TRUE, spacing = "s", sanitize.text.function = identity)
+  }, res = 96)
 
-  output$cs_sc_table <- renderTable({
-    mature <- "Mature woodland bird index"
-    shrub <- "Shrub-favouring bird index"
-    la <- case_study_data$scot_la
-    la <- la[la$climate_id == "current", ]
-    wader <- case_study_data$la_wader
-    curlew <- "Curlew class high or very high (%)"
-    groups <- list(
-      West = c("Argyll and Bute", "North Ayrshire"),
-      East = c("Angus", "Aberdeenshire", "Scottish Borders")
-    )
-
-    pick <- function(unit, scenario, area) {
-      rows <- la[la$unit_label == unit & la$scenario_id == scenario, ]
-      rows$change_pct[match(area, rows$grp)]
-    }
-
-    do.call(rbind, lapply(names(groups), function(g) {
-      areas <- groups[[g]]
-      rbind(
-        data.frame(
-          Area = paste0("<strong>", g, "</strong>"),
-          `Ancient-type: Mature index` = "",
-          `Shrub-stage: Shrub-favouring index` = "",
-          `High Curlew class` = "",
-          check.names = FALSE
-        ),
-        data.frame(
-          Area = paste0("&nbsp;&nbsp;", areas),
-          `Ancient-type: Mature index` =
-            cs_pct(pick(mature, "ancient_type_expansion", areas)),
-          `Shrub-stage: Shrub-favouring index` =
-            cs_pct(pick(shrub, "scattered_regeneration", areas)),
-          `High Curlew class` = paste0(
-            formatC(wader[[curlew]][match(areas, wader$Area)],
-                    format = "f", digits = 0), "%"
-          ),
-          check.names = FALSE
-        )
-      )
-    }))
-  }, align = "l", striped = TRUE, spacing = "s", sanitize.text.function = identity)
+  output$cs_sc_plot <- renderPlot({
+    cs_scotland_plot(case_study_data)
+  }, res = 96)
 
   # ----------------------------
   # Linked wader and woodland bird index comparison maps
