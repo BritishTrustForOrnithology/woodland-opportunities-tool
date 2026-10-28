@@ -299,14 +299,6 @@ ui <- fluidPage(
                 "); check how far to trust the predictions (",
                 tags$em("Uncertainty"), "). The ", tags$em("Case studies"),
                 " tab works through two examples."
-              ),
-              tags$p(
-                tags$strong("Code and data: "),
-                tags$a(
-                  href = "https://github.com/davidjarrett4/woodland-opportunities",
-                  target = "_blank", rel = "noopener",
-                  "github.com/davidjarrett4/woodland-opportunities"
-                ), "."
               )
             ),
             accordion_panel(
@@ -405,6 +397,14 @@ ui <- fluidPage(
             tags$a(
               href = "mailto:david.jarrett@bto.org",
               "david.jarrett@bto.org"
+            )
+          ),
+          tags$p(
+            tags$strong("Code and data: "),
+            tags$a(
+              href = "https://github.com/davidjarrett4/woodland-opportunities",
+              target = "_blank", rel = "noopener",
+              "github.com/davidjarrett4/woodland-opportunities"
             )
           )
         )
