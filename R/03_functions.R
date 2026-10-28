@@ -467,15 +467,11 @@ model_cv_performance <- tibble::tribble(
 # reliability rating shown as the same coloured pill used on the maps. Returns
 # an HTML-ready data frame (render with sanitize.text.function = identity).
 model_diagnostics_display <- function() {
-  tick <- function(x) ifelse(x, "✓", "—")
   names_by_code <- stats::setNames(
     names(climate_species_choices_named), unname(climate_species_choices_named)
   )
   data.frame(
     Species = names_by_code[model_cv_performance$species],
-    `Young low-canopy woodland` = tick(model_cv_performance$young_low_canopy),
-    `Mean patch size` = tick(model_cv_performance$patch_size),
-    `Canopy roughness` = tick(model_cv_performance$canopy_roughness),
     `CV R²` = formatC(model_cv_performance$cv_r2, format = "f", digits = 2),
     `CV Spearman ρ` = formatC(
       model_cv_performance$cv_spearman, format = "f", digits = 2
