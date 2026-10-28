@@ -176,7 +176,7 @@ change_map_text <- paste0(
   "climate period: red is an increase and blue a decrease. Change is shown ",
   "as a percentage of a typical high abundance for the species or index, so ",
   "+20% means the predicted increase equals 20% of the abundance of a ",
-  "typically abundant tetrad. All change maps use the same scale, from −50% ",
+  "typically abundant tetrad (2 × 2 km). All change maps use the same scale, from −50% ",
   "to +50%."
 )
 
@@ -473,7 +473,7 @@ ui <- fluidPage(
               "adds conifer woodland."
             ),
             tags$li(
-              tags$strong(.noWS = "outside", "Low-canopy young woodland: "),
+              tags$strong(.noWS = "outside", "Low-canopy woodland: "),
               "adds young, low-canopy broadleaved woodland to represent the early ",
               "stages of woodland establishment and the retention of shrubby habitat."
             ),
@@ -1136,7 +1136,7 @@ ui <- fluidPage(
               ),
               tags$p(
                 tags$strong(.noWS = "outside",
-                  "Could creating shrub-stage woodland offset the predicted ",
+                  "Could creating low-canopy woodland offset the predicted ",
                   "climate decline in the south, and how does that compare ",
                   "with other woodland types?"
                 )
@@ -1159,9 +1159,9 @@ ui <- fluidPage(
                   tags$strong(.noWS = "outside", "Woodland expansion"), ", keep Willow ",
                   "Warbler and the 2061–2080 climate, then step through ",
                   "the four scenarios. Compare ",
-                  tags$em(.noWS = "outside", "Low-canopy young woodland"), " (shrub stage) ",
-                  "with ", tags$em(.noWS = "outside", "Structurally complex woodland"),
-                  " (ancient-type)."
+                  tags$em(.noWS = "outside", "Low-canopy woodland"),
+                  " with ", tags$em(.noWS = "outside", "Structurally complex woodland"),
+                  "."
                 ),
                 tags$li(
                   "Open ", tags$strong(.noWS = "outside", "Select an area"), " then ",
@@ -1190,10 +1190,9 @@ ui <- fluidPage(
               "equal to 10% of a 2 × 2 km tetrad, to every eligible tetrad in ",
               "Britain (less where there is not enough eligible land; ",
               "tetrads above 600 m or with mapped bog are excluded). ",
-              tags$em(.noWS = "outside", "Shrub-stage"), " woodland is the ",
-              tags$em(.noWS = "outside", "Low-canopy young woodland"), " scenario and ",
-              tags$em(.noWS = "outside", "ancient-type"), " woodland is the ",
-              tags$em(.noWS = "outside", "Structurally complex woodland"), " scenario."
+              "The woodland types are ",
+              tags$em(.noWS = "outside", "Low-canopy woodland"), " and ",
+              tags$em(.noWS = "outside", "Structurally complex woodland"), "."
             ),
             tags$ul(
               tags$li(
@@ -1204,23 +1203,23 @@ ui <- fluidPage(
                 "(chart below)."
               ),
               tags$li(
-                tags$strong(.noWS = "outside", "Shrub-stage woodland is the strongest option. "),
-                "Under 2061–2080 climate, adding 40 ha of low-canopy young ",
+                tags$strong(.noWS = "outside", "Low-canopy woodland is the strongest option. "),
+                "Under 2061–2080 climate, adding 40 ha of low-canopy ",
                 "woodland (10% of a tetrad) to every eligible tetrad raises ",
                 "predicted abundance far more than adding the same area of ",
-                "structurally complex (ancient-type) woodland, in every band ",
+                "structurally complex woodland, in every band ",
                 "of northing (chart below)."
               ),
               tags$li(
                 tags$strong(.noWS = "outside",
-                  "Young woodland could roughly offset the southern decline. "
+                  "Low-canopy woodland could roughly offset the southern decline. "
                 ),
                 "Taking the climate effect and the added woodland together, ",
                 "predicted abundance in southern England in 2061–2080 ends up ",
-                "close to today's baseline if 40 ha of young woodland is ",
+                "close to today's baseline if 40 ha of low-canopy woodland is ",
                 "added to every eligible tetrad, but stays far below it if ",
-                "the 40 ha is ancient-type woodland. In northern Scotland, ",
-                "the added young woodland increases abundance on top of the ",
+                "the 40 ha is structurally complex woodland. In northern ",
+                "Scotland, the added low-canopy woodland increases abundance on top of the ",
                 "climate-driven gain (chart below)."
               )
             ),
@@ -1246,8 +1245,8 @@ ui <- fluidPage(
               tags$p(
                 "Where in Scotland would woodland creation give the largest ",
                 "predicted benefit for woodland birds: the wetter west or the ",
-                "drier east? The answer differs for ancient-type woodland, ",
-                "which suits mature-woodland species, and shrub-stage ",
+                "drier east? The answer differs for structurally complex woodland, ",
+                "which suits mature-woodland species, and low-canopy ",
                 "woodland, which suits shrub-favouring species. And how do ",
                 "the best places overlap with areas that matter for breeding ",
                 "waders, such as Curlew?"
@@ -1268,10 +1267,10 @@ ui <- fluidPage(
                   "On ", tags$strong(.noWS = "outside", "View scenarios"), " then ",
                   tags$strong(.noWS = "outside", "Woodland expansion"), ", map the ",
                   "Mature woodland bird index under ",
-                  tags$em(.noWS = "outside", "Structurally complex woodland"), " (the ",
-                  "ancient-type scenario), then the Shrub-favouring bird ",
-                  "index under ", tags$em(.noWS = "outside", "Low-canopy young woodland"),
-                  " (the shrub-stage scenario). Zoom to Scotland and compare ",
+                  tags$em(.noWS = "outside", "Structurally complex woodland"), "), then the ",
+                  "Shrub-favouring bird index under ",
+                  tags$em(.noWS = "outside", "Low-canopy woodland"),
+                  ". Zoom to Scotland and compare ",
                   "the west and east."
                 ),
                 tags$li(
@@ -1304,12 +1303,12 @@ ui <- fluidPage(
           card_body(
             tags$ul(
               tags$li(
-                tags$strong(.noWS = "outside", "Ancient-type and shrub-stage woodland favour ",
-                            "different areas. "),
-                "Adding up to 40 ha of structurally complex (ancient-type) ",
+                tags$strong(.noWS = "outside", "Structurally complex and low-canopy woodland ",
+                            "favour different areas. "),
+                "Adding up to 40 ha of structurally complex ",
                 "woodland to every eligible tetrad raises the Mature woodland ",
                 "bird index most in the example western areas. Adding the ",
-                "same area of low-canopy young (shrub-stage) woodland raises ",
+                "same area of low-canopy woodland raises ",
                 "the Shrub-favouring bird index much more in the example ",
                 "eastern areas (chart below)."
               ),
@@ -1324,7 +1323,7 @@ ui <- fluidPage(
               ),
               tags$li(
                 tags$strong(.noWS = "outside", "A large-scale strategy could combine both. "),
-                "Shrub-stage woodland may have less impact on breeding waders ",
+                "Low-canopy woodland may have less impact on breeding waders ",
                 "than mature woodland, so shrub-favouring birds and waders could ",
                 "co-exist in the east, while mature woodland birds are favoured ",
                 "in the west. In the west, check the climate novelty map on the ",
@@ -1345,8 +1344,8 @@ ui <- fluidPage(
               class = "form-text",
               "Example Scottish local authorities in the west and east. ",
               "Left: percentage gain in the Mature woodland bird index under ",
-              "ancient-type woodland and in the Shrub-favouring bird index ",
-              "under shrub-stage woodland, current climate, with up to 40 ha ",
+              "structurally complex woodland and in the Shrub-favouring bird index ",
+              "under low-canopy woodland, current climate, with up to 40 ha ",
               "added to every eligible tetrad, relative to each area's ",
               "baseline. Right: percentage of tetrads in the High or Very ",
               "high Curlew classes."

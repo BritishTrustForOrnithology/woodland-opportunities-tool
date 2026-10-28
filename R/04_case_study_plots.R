@@ -21,8 +21,8 @@ cs_ww_context_plot <- function(context, eligible, ww_table, base_size = 12) {
   situations <- c(
     "2021\u20132040, no new woodland",
     "2061\u20132080, no new woodland",
-    "2061\u20132080 + ancient-type woodland",
-    "2061\u20132080 + shrub-stage woodland"
+    "2061\u20132080 + structurally complex woodland",
+    "2061\u20132080 + low-canopy woodland"
   )
   signed_pct <- function(x) {
     paste0(ifelse(x > 0, "+", ifelse(x < 0, "\u2212", "")),
@@ -94,8 +94,8 @@ cs_scotland_plot <- function(case_study_data, base_size = 12) {
   areas <- unlist(groups, use.names = FALSE)
   side <- rep(names(groups), lengths(groups))
   series <- c(
-    "Ancient-type woodland: gain in Mature woodland bird index",
-    "Shrub-stage woodland: gain in Shrub-favouring bird index",
+    "Structurally complex woodland: gain in Mature woodland bird index",
+    "Low-canopy woodland: gain in Shrub-favouring bird index",
     "Curlew priority land: tetrads in High or Very high classes"
   )
   panels <- c("Gain in the bird index (%)", "Overlap with breeding Curlew (%)")
