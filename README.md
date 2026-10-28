@@ -1,6 +1,6 @@
 # Woodland Opportunities
 
-An interactive R Shiny tool that supports early-stage exploration of the potential consequences of woodland creation and tree planting. It shows how nine declining woodland bird species could respond to hypothetical woodland-expansion and trees-outside-woodland scenarios, under current and 2061â€“2080 climate, and lets users compare places, draw their own areas and download results.
+An interactive R Shiny tool that supports early-stage exploration of the potential consequences of woodland creation and tree planting. It shows how nine declining woodland bird species could respond to hypothetical woodland-expansion and trees-outside-woodland scenarios, under current and 2061–2080 climate, and lets users compare places, draw their own areas and download results.
 
 The scenarios are consistent hypothetical tests. They do not show where planting is suitable and are not recommendations for specific sites.
 
@@ -52,7 +52,7 @@ rsconnect::deployApp(appDir = ".")
 
 ## Data and method notes
 
-Predictions come from species-specific negative binomial generalised additive models fitted to Bird Atlas 2007â€“11 tetrad data. They are statistical associations, not demonstrations that woodland creation causes the predicted change, and they do not include every factor that affects bird populations. See the app's Limitations panels.
+Predictions come from species-specific negative binomial generalised additive models fitted to Bird Atlas 2007–11 tetrad data. They are statistical associations, not demonstrations that woodland creation causes the predicted change, and they do not include every factor that affects bird populations. See the app's Limitations panels.
 
 Breeding-wader layers are derived from Calladine et al. (2022), *Journal for Nature Conservation* 70, 126267.
 
