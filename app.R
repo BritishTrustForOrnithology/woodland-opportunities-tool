@@ -7,7 +7,7 @@
 # ----------------------------
 
 results_jump_bar <- function(target_id, heading, detail) {
-  tags$a(
+  tags$a(.noWS = "outside",
     href = paste0("#", target_id),
     class = "results-jump-bar",
     onclick = paste0(
@@ -19,7 +19,7 @@ results_jump_bar <- function(target_id, heading, detail) {
     ),
     tags$span(
       class = "results-jump-copy",
-      tags$strong(heading),
+      tags$strong(.noWS = "outside", heading),
       tags$span(detail)
     ),
     tags$span(class = "results-jump-arrow", HTML("&darr;"))
@@ -27,7 +27,7 @@ results_jump_bar <- function(target_id, heading, detail) {
 }
 
 results_table_button <- function(target_id) {
-  tags$a(
+  tags$a(.noWS = "outside",
     href = paste0("#", target_id),
     class = "btn btn-secondary w-100 results-table-button",
     onclick = paste0(
@@ -60,10 +60,10 @@ limitations_paragraphs <- function() {
       "the predicted response."
     ),
     tags$p(
-      "The models do not include every factor that could affect bird ",
-      "populations. These include predation, competition, disturbance, whether ",
-      "species can colonise new habitat, and changing conditions along migration ",
-      "routes or in wintering areas."
+      "Factors affecting bird populations that are not in the models include ",
+      "predation, competition, disturbance, whether species can colonise new ",
+      "habitat, and changing conditions along migration routes or in wintering ",
+      "areas."
     ),
     tags$p(
       "Some future-climate predictions are for combinations of temperature ",
@@ -84,20 +84,16 @@ wader_comparison_limitations_paragraphs <- function() {
     tags$p(
       "Areas where high values overlap indicate places where potential benefits ",
       "for woodland birds and the current importance of land for breeding waders ",
-      "may need to be considered together. They do not show that woodland ",
-      "creation would benefit woodland birds or harm waders at a particular site."
+      "may need to be considered together."
     ),
     tags$p(
-      "The wader maps show current modelled relative density. They do not predict ",
-      "how waders would respond to woodland creation or climate change. Both sets ",
-      "of maps are estimates and do not show uncertainty around individual ",
-      "locations. These broad mapped patterns may conceal important local ",
-      "variation, i.e. there may be areas of high wader density that are not shown ",
-      "on these maps."
+      "The wader maps show current modelled relative density. Both sets of maps are ",
+      "estimates, and broad mapped patterns may conceal important local ",
+      "variation, such as areas of high wader density that are not shown."
     ),
     tags$p(
-      "These maps also do not include other ecological constraints, such as ",
-      "protected habitats, other protected species or other site-specific factors."
+      "Other ecological constraints, such as protected habitats, other protected ",
+      "species or other site-specific factors, are not included."
     )
   )
 }
@@ -124,11 +120,9 @@ woodland_index_explanation <- function() {
   tagList(
     tags$p(
       "An index combines the predicted responses of several species into one ",
-      "measure; it is not a count of birds. The grouped indices summarise ",
-      "predictions for several species. Before ",
-      "the species are combined, each is scaled against its own typical high ",
-      "baseline abundance. Every species is then given equal weight, so the ",
-      "most abundant species does not dominate the index."
+      "measure. Before the species are combined, each is scaled against its ",
+      "own typical high abundance and given equal weight, so the most ",
+      "abundant species does not dominate the index."
     ),
     tags$ul(
       tags$li(
@@ -153,18 +147,18 @@ woodland_index_explanation <- function() {
 wader_index_explanation <- function() {
   tagList(
     tags$p(
-      tags$strong("Curlew index: "),
+      tags$strong(.noWS = "outside", "Curlew index: "),
       "source class values are averaged across the available 1 km squares ",
       "in each 2 km tetrad, then assigned to the nearest class from 1 to 5."
     ),
     tags$p(
-      tags$strong("Farmland wader index: "),
+      tags$strong(.noWS = "outside", "Farmland wader index: "),
       "the source values for Curlew, Redshank, Oystercatcher, Snipe and ",
       "Lapwing are given equal weight, averaged and assigned to the nearest ",
       "class from 1 to 5."
     ),
     tags$p(
-      tags$strong("All-wader index: "),
+      tags$strong(.noWS = "outside", "All-wader index: "),
       "the source values for all ten species are given equal weight, averaged ",
       "and assigned to the nearest class from 1 to 5. The species are Curlew, ",
       "Lapwing, Redshank, Snipe, Oystercatcher, Golden Plover, Dunlin, Ringed ",
@@ -176,6 +170,15 @@ wader_index_explanation <- function() {
     )
   )
 }
+
+change_map_text <- paste0(
+  "Change maps show the predicted change from the baseline for the same ",
+  "climate period: red is an increase and blue a decrease. Change is shown ",
+  "as a percentage of a typical high abundance for the species or index, so ",
+  "+20% means the predicted increase equals 20% of the abundance of a ",
+  "typically abundant tetrad. All change maps use the same scale, from −50% ",
+  "to +50%."
+)
 
 map_guidance_accordion <- function(
   title = "About this map",
@@ -322,7 +325,7 @@ ui <- fluidPage(
           ),
           tags$p(
             "The project was funded by the ",
-            tags$a(.noWS = "outside", 
+            tags$a(.noWS = "outside",
               href = paste0(
                 "https://www.cambridgeconservation.org/projects/",
                 "where-will-new-woodlands-yield-the-greatest-benefits-for-",
@@ -335,14 +338,14 @@ ui <- fluidPage(
           ),
           tags$p(
             "Contact: ",
-            tags$a(.noWS = "outside", 
+            tags$a(.noWS = "outside",
               href = "mailto:david.jarrett@bto.org",
               "david.jarrett@bto.org"
             )
           ),
           tags$p(
             tags$strong(.noWS = "outside", "Code and data: "),
-            tags$a(.noWS = "outside", 
+            tags$a(.noWS = "outside",
               href = "https://github.com/davidjarrett4/woodland-opportunities",
               target = "_blank", rel = "noopener",
               "github.com/davidjarrett4/woodland-opportunities"
@@ -372,17 +375,11 @@ ui <- fluidPage(
           ),
           tags$p(
             "The two abundance maps use the same colour scale for the selected ",
-            "species or index. On the change map, red shows a predicted increase and blue ",
-            "shows a predicted decrease. Change is shown relative to a typical high ",
-            "abundance for that species. All change maps use a scale from −50% to ",
-            "+50%. For example, +20% means the predicted increase equals 20% of the ",
-            "abundance of a typically high-abundance tetrad; it is the change ",
-            "compared with that reference value, and a 20% rise in the local ",
-            "population would be a different quantity."
+            "species or index. ", change_map_text
           ),
           tags$p(
             "Where future-climate predictions are less reliable is shown on the ",
-            tags$em("Uncertainty"), " tab."
+            tags$em(.noWS = "outside", "Uncertainty"), " tab."
           )
         ),
         layout_columns(
@@ -457,51 +454,40 @@ ui <- fluidPage(
           tags$p(
             "Each scenario adds up to 40 hectares of woodland to every eligible 2 × 2 ",
             "km tetrad in Britain, equivalent to 10% of its area. Less woodland is ",
-            "added where there is insufficient eligible land. Woodland is not added ",
-            "above 600 metres or on mapped bog."
+            "added where there is insufficient eligible land. Tetrads with mapped ",
+            "bog or a mean elevation above 600 metres are excluded."
           ),
           tags$p(
             "Within eligible tetrads, the model allocates new woodland by reducing ",
             "the mapped area of arable land, grassland, heather and heather grassland. ",
-            "This is a modelling assumption that is necessary to consistently produce ",
-            "comparable scenarios, not a recommendation that these habitats should be ",
-            "converted to woodland. Urban, suburban, wetland and other non-convertible ",
-            "habitats are excluded from the scenarios."
+            "This modelling assumption produces comparable scenarios. Urban, ",
+            "suburban, wetland and other non-convertible habitats are excluded."
           ),
           tags$ul(
             tags$li(
-              tags$strong("Broadleaved expansion: "),
+              tags$strong(.noWS = "outside", "Broadleaved expansion: "),
               "adds broadleaved woodland."
             ),
             tags$li(
-              tags$strong("Conifer expansion: "),
+              tags$strong(.noWS = "outside", "Conifer expansion: "),
               "adds conifer woodland."
             ),
             tags$li(
-              tags$strong("Low-canopy young woodland: "),
+              tags$strong(.noWS = "outside", "Low-canopy young woodland: "),
               "adds young, low-canopy broadleaved woodland to represent the early ",
               "stages of woodland establishment and the retention of shrubby habitat."
             ),
             tags$li(
-              tags$strong("Structurally complex woodland: "),
+              tags$strong(.noWS = "outside", "Structurally complex woodland: "),
               "adds woodland with characteristics associated with ancient woodland. ",
-              "This represents possible longer-term benefits. It does not assume that ",
-              "newly created woodland immediately becomes ancient woodland."
+              "This represents possible longer-term benefits."
             )
           ),
           tags$p(
             "These scenarios help users compare predicted bird responses among ",
-            "locations. They do not show where woodland creation is suitable or ",
-            "recommend where woodland should be created."
-          ),
-          tags$p(
-            "The map shows predicted change from the baseline for the same climate ",
-            "period. Change is shown relative to a typical high abundance for the ",
-            "selected species or index. Red shows an increase and blue shows a decrease. All ",
-            "maps use a scale from −50% to +50%. For example, +20% means the ",
-            "predicted increase equals 20% of the abundance of a typically ",
-            "high-abundance tetrad. The model reliability note under ",
-            "the controls shows how well each species' model predicts in new regions."
+            "locations. ", change_map_text, " The model reliability note under ",
+            "the controls rates how well each species' model predicts in new ",
+            "regions."
           )
         ),
         layout_columns(
@@ -576,41 +562,25 @@ ui <- fluidPage(
             "woodland: Bullfinch, Redstart, Mistle Thrush, Song Thrush, Willow ",
             "Warbler and Tree Pipit."
           ),
-          tags$p(
-            "Each map shows the predicted change from the baseline under the same ",
-            "climate period."
-          ),
           tags$ul(
             tags$li(
-              tags$strong("Widespread expansion: "),
+              tags$strong(.noWS = "outside", "Widespread expansion: "),
               "increases tree canopy cover outside woodland by 5 percentage points ",
               "in every 2 × 2 km tetrad in England (20 hectares in a complete ",
               "tetrad), up to a maximum of 100% cover."
             ),
             tags$li(
-              tags$strong("Expansion in least-wooded tetrads: "),
+              tags$strong(.noWS = "outside", "Expansion in least-wooded tetrads: "),
               "in the third of English tetrads with the least existing woodland, ",
               "raises tree canopy cover outside woodland to 5% wherever it is ",
               "currently below 5%."
             )
           ),
           tags$p(
-            "The trees outside woodland scenarios do not use the same elevation, ",
-            "mapped-bog or convertible land-cover restrictions as the woodland ",
-            "expansion scenarios."
-          ),
-          tags$p(
-            "The map shows predicted change from the baseline for the same climate ",
-            "period. Change is shown relative to a typical high abundance for the ",
-            "selected species or index. Red shows an increase and blue shows a decrease. All ",
-            "maps use a scale from −50% to +50%. For example, +20% means the ",
-            "predicted increase equals 20% of the abundance of a typically ",
-            "high-abundance tetrad."
-          ),
-          tags$p(
-            "These are hypothetical modelling scenarios. They do not identify where ",
-            "tree planting is suitable or recommend where additional trees should ",
-            "be planted."
+            "These scenarios apply to all tetrads in England, without the ",
+            "elevation, mapped-bog or convertible land-cover restrictions used ",
+            "for woodland expansion. ", change_map_text, " They are hypothetical ",
+            "modelling scenarios for comparing places."
           ),
           include_woodland_indices = FALSE
         ),
@@ -686,13 +656,9 @@ ui <- fluidPage(
           tags$p(
             "The wader maps classify modelled relative density for Curlew, a ",
             "five-species farmland-wader index and a ten-species all-wader index ",
-            "from very low to very high. They do not predict how waders would ",
-            "respond to woodland creation or climate change. The species included ",
-            "in each index are listed in the 'About the wader indices' panel."
-          ),
-          tags$p(
-            "No future-climate predictions are included because equivalent future ",
-            "projections do not exist for the wader zonal maps."
+            "from very low to very high, for the current climate. The species ",
+            "included in each index are listed in the 'About the wader indices' ",
+            "panel."
           ),
           tags$p(
             "Select a map for each panel. The map views are linked by default, so ",
@@ -700,14 +666,14 @@ ui <- fluidPage(
           ),
           tags$p(
             "Calladine, J., Border, J., O’Connell, P. & Wilson, M. (2022). ",
-            tags$em(
+            tags$em(.noWS = "outside",
               "Modelling important areas for breeding waders as a tool to target ",
               "conservation and minimise conflicts with land use change."
             ),
             " ",
-            tags$em("Journal for Nature Conservation"),
+            tags$em(.noWS = "outside", "Journal for Nature Conservation"),
             ", 70, 126267. ",
-            tags$a(
+            tags$a(.noWS = "outside",
               href = "https://doi.org/10.1016/j.jnc.2022.126267",
               target = "_blank",
               rel = "noopener noreferrer",
@@ -788,14 +754,9 @@ ui <- fluidPage(
             "catchment, landscape partnership area or project boundary."
           ),
           tags$p(
-            tags$strong("What to use the results for. "),
-            "Use them to compare options for your area: which woodland type is ",
-            "predicted to favour which species, how responses differ under the ",
-            "2061–2080 climate, and how your area compares with others you save. ",
-            "For example, a larger predicted response to low-canopy young woodland ",
-            "than to conifer woodland suggests that open, shrubby woodland stages ",
-            "suit the focal species better, which can inform the choice of ",
-            "woodland type or how long early stages are maintained in a plan."
+            tags$strong(.noWS = "outside", "What to use the results for. "),
+            "Compare woodland types, species and climate periods for your area, ",
+            "and compare your area with others you save."
           ),
           tags$p(
             "Draw an area on the map, give it a name and save it. You can save ",
@@ -807,17 +768,10 @@ ui <- fluidPage(
           tags$p(
             "Woodland bird results show the baseline abundance index and predicted ",
             "change across each area. Wader results show the percentage of mapped ",
-            "land within each wader class. These are summaries for the whole area ",
-            "and do not show variation within it."
+            "land within each wader class. These are summaries for the whole ",
+            "area, so variation within it is averaged out."
           ),
           tags$p(
-            "These results do not assess whether woodland creation or tree planting ",
-            "is suitable. Site designations, protected species and other ecological ",
-            "or land-use constraints may make planting unsuitable in some or all of ",
-            "a saved area."
-          ),
-          tags$p(
-            "Trees outside woodland predictions are available only within England. ",
             "Saved areas and results are deleted when the app session ends."
           ),
           limitations_content = custom_area_limitations_paragraphs()
@@ -974,7 +928,7 @@ ui <- fluidPage(
             "Woodland bird results show the baseline abundance index and predicted ",
             "change across the selected area. Wader results show the percentage of ",
             "mapped land within each wader class. These are summaries for the whole ",
-            "area and do not show variation within it."
+            "area, so variation within it is averaged out."
           )
         ),
         layout_columns(
@@ -1108,7 +1062,7 @@ ui <- fluidPage(
         "seen."
       ),
       tags$p(
-        tags$strong("Climate novelty. "),
+        tags$strong(.noWS = "outside", "Climate novelty. "),
         "This map applies to all species. For each tetrad it counts how many ",
         "tetrads in 2021–2040 have a similar March–July temperature and ",
         "rainfall to that tetrad's projected 2061–2080 climate (within 0.25 °C ",
@@ -1116,10 +1070,10 @@ ui <- fluidPage(
         "the models are predicting outside the climates they were fitted to ",
         "and future-climate results there are less reliable. Green means the ",
         "future climate is already common. About 12% of tetrads have no ",
-        "analogue. The map considers climate only."
+        "analogue."
       ),
       tags$p(
-        tags$strong("Model diagnostics. "),
+        tags$strong(.noWS = "outside", "Model diagnostics. "),
         "Each species model was tested by spatial cross-validation: the model ",
         "was refitted without one block of land (50 × 50 km) and used to ",
         "predict that block. The diagnostics table summarises how well each model ",
@@ -1130,11 +1084,11 @@ ui <- fluidPage(
     ),
     layout_columns(
       card(
-        card_header(tags$strong("Climate novelty in 2061–2080 (all species)")),
+        card_header(tags$strong(.noWS = "outside", "Climate novelty in 2061–2080 (all species)")),
         leafletOutput("uncertainty_novelty_map", height = 640)
       ),
       card(
-        card_header(tags$strong("Model diagnostics")),
+        card_header(tags$strong(.noWS = "outside", "Model diagnostics")),
         card_body(
           tableOutput("uncertainty_diagnostics_table"),
           tags$p(
@@ -1161,8 +1115,7 @@ ui <- fluidPage(
       "Two worked examples of the questions the tool can answer and the ",
       "tabs and settings to use. The figures quoted are read directly from ",
       "the tool's data. They are central estimates for hypothetical ",
-      "scenarios, so use them to compare places and options rather than as ",
-      "forecasts."
+      "scenarios, so they are best used to compare places and options."
     ),
     navset_pill(
       id = "case_study_tabs",
@@ -1171,7 +1124,7 @@ ui <- fluidPage(
         "Willow Warbler",
         layout_columns(
           card(
-            card_header(tags$strong("The question")),
+            card_header(tags$strong(.noWS = "outside", "The question")),
             card_body(
               tags$p(
                 "Willow Warbler has declined in southern England while ",
@@ -1182,7 +1135,7 @@ ui <- fluidPage(
                 "2009)."
               ),
               tags$p(
-                tags$strong(
+                tags$strong(.noWS = "outside",
                   "Could creating shrub-stage woodland offset the predicted ",
                   "climate decline in the south, and how does that compare ",
                   "with other woodland types?"
@@ -1191,34 +1144,34 @@ ui <- fluidPage(
             )
           ),
           card(
-            card_header(tags$strong("How to explore it in the tool")),
+            card_header(tags$strong(.noWS = "outside", "How to explore it in the tool")),
             card_body(
               tags$ol(
                 tags$li(
-                  "On ", tags$strong("View scenarios"), " then ",
-                  tags$strong("Climate baselines"), ", choose Willow ",
+                  "On ", tags$strong(.noWS = "outside", "View scenarios"), " then ",
+                  tags$strong(.noWS = "outside", "Climate baselines"), ", choose Willow ",
                   "Warbler and compare the current and 2061–2080 maps, ",
                   "then the relative change map. Red marks predicted ",
                   "increases and blue decreases."
                 ),
                 tags$li(
-                  "On ", tags$strong("View scenarios"), " then ",
-                  tags$strong("Woodland expansion"), ", keep Willow ",
+                  "On ", tags$strong(.noWS = "outside", "View scenarios"), " then ",
+                  tags$strong(.noWS = "outside", "Woodland expansion"), ", keep Willow ",
                   "Warbler and the 2061–2080 climate, then step through ",
                   "the four scenarios. Compare ",
-                  tags$em("Low-canopy young woodland"), " (shrub stage) ",
-                  "with ", tags$em("Structurally complex woodland"),
+                  tags$em(.noWS = "outside", "Low-canopy young woodland"), " (shrub stage) ",
+                  "with ", tags$em(.noWS = "outside", "Structurally complex woodland"),
                   " (ancient-type)."
                 ),
                 tags$li(
-                  "Open ", tags$strong("Select an area"), " then ",
-                  tags$strong("Custom area"), " and draw one area in ",
+                  "Open ", tags$strong(.noWS = "outside", "Select an area"), " then ",
+                  tags$strong(.noWS = "outside", "Custom area"), " and draw one area in ",
                   "the south and one in the north. Select both climate ",
                   "periods and the scenarios, then generate predictions to ",
                   "compare them side by side."
                 ),
                 tags$li(
-                  "Check the ", tags$strong("Limitations"), " panel on the map tabs before ",
+                  "Check the ", tags$strong(.noWS = "outside", "Limitations"), " panel on the map tabs before ",
                   "drawing conclusions. Willow Warbler is the best-performing ",
                   "species in the spatial validation, but the maps are still ",
                   "exploratory."
@@ -1229,29 +1182,29 @@ ui <- fluidPage(
           col_widths = c(6, 6)
         ),
         card(
-          card_header(tags$strong("What the tool shows")),
+          card_header(tags$strong(.noWS = "outside", "What the tool shows")),
           card_body(
             tags$p(
-              tags$strong("The scenarios. "),
+              tags$strong(.noWS = "outside", "The scenarios. "),
               "Each woodland scenario adds up to 40 ha of one woodland type, ",
               "equal to 10% of a 2 × 2 km tetrad, to every eligible tetrad in ",
               "Britain (less where there is not enough eligible land; ",
               "tetrads above 600 m or with mapped bog are excluded). ",
-              tags$em("Shrub-stage"), " woodland is the ",
-              tags$em("Low-canopy young woodland"), " scenario and ",
-              tags$em("ancient-type"), " woodland is the ",
-              tags$em("Structurally complex woodland"), " scenario."
+              tags$em(.noWS = "outside", "Shrub-stage"), " woodland is the ",
+              tags$em(.noWS = "outside", "Low-canopy young woodland"), " scenario and ",
+              tags$em(.noWS = "outside", "ancient-type"), " woodland is the ",
+              tags$em(.noWS = "outside", "Structurally complex woodland"), " scenario."
             ),
             tags$ul(
               tags$li(
-                tags$strong("Opposite climate trends north and south. "),
+                tags$strong(.noWS = "outside", "Opposite climate trends north and south. "),
                 "With no new woodland, the 2061–2080 climate is predicted to ",
                 "reduce Willow Warbler abundance in southern England and ",
                 "increase it in northern Scotland, compared with 2021–2040 ",
                 "(chart below)."
               ),
               tags$li(
-                tags$strong("Shrub-stage woodland is the strongest option. "),
+                tags$strong(.noWS = "outside", "Shrub-stage woodland is the strongest option. "),
                 "Under 2061–2080 climate, adding 40 ha of low-canopy young ",
                 "woodland (10% of a tetrad) to every eligible tetrad raises ",
                 "predicted abundance far more than adding the same area of ",
@@ -1259,7 +1212,7 @@ ui <- fluidPage(
                 "of northing (chart below)."
               ),
               tags$li(
-                tags$strong(
+                tags$strong(.noWS = "outside",
                   "Young woodland could roughly offset the southern decline. "
                 ),
                 "Taking the climate effect and the added woodland together, ",
@@ -1288,7 +1241,7 @@ ui <- fluidPage(
         "Woodland expansion in Scotland",
         layout_columns(
           card(
-            card_header(tags$strong("The question")),
+            card_header(tags$strong(.noWS = "outside", "The question")),
             card_body(
               tags$p(
                 "Where in Scotland would woodland creation give the largest ",
@@ -1308,37 +1261,37 @@ ui <- fluidPage(
             )
           ),
           card(
-            card_header(tags$strong("How to explore it in the tool")),
+            card_header(tags$strong(.noWS = "outside", "How to explore it in the tool")),
             card_body(
               tags$ol(
                 tags$li(
-                  "On ", tags$strong("View scenarios"), " then ",
-                  tags$strong("Woodland expansion"), ", map the ",
+                  "On ", tags$strong(.noWS = "outside", "View scenarios"), " then ",
+                  tags$strong(.noWS = "outside", "Woodland expansion"), ", map the ",
                   "Mature woodland bird index under ",
-                  tags$em("Structurally complex woodland"), " (the ",
+                  tags$em(.noWS = "outside", "Structurally complex woodland"), " (the ",
                   "ancient-type scenario), then the Shrub-favouring bird ",
-                  "index under ", tags$em("Low-canopy young woodland"),
+                  "index under ", tags$em(.noWS = "outside", "Low-canopy young woodland"),
                   " (the shrub-stage scenario). Zoom to Scotland and compare ",
                   "the west and east."
                 ),
                 tags$li(
-                  "On ", tags$strong("View scenarios"), " then ",
-                  tags$strong("Wader comparison"), ", set one map to ",
+                  "On ", tags$strong(.noWS = "outside", "View scenarios"), " then ",
+                  tags$strong(.noWS = "outside", "Wader comparison"), ", set one map to ",
                   "the Curlew index and the other to a woodland bird index ",
                   "scenario. Look for places where strong woodland-bird ",
                   "benefits coincide with High or Very high wader classes."
                 ),
                 tags$li(
-                  "On ", tags$strong("Select an area"), " then ",
-                  tags$strong("Strategic nature areas"), ", select ",
+                  "On ", tags$strong(.noWS = "outside", "Select an area"), " then ",
+                  tags$strong(.noWS = "outside", "Strategic nature areas"), ", select ",
                   "Scottish local authorities of interest and generate ",
                   "predictions. The wader-class chart shows the share of each ",
                   "area in each class."
                 ),
                 tags$li(
-                  "For a project area that does not match a local authority, ",
-                  "draw it on ", tags$strong("Select an area"), " then ",
-                  tags$strong("Custom area"), " and download ",
+                  "For a project area of your own, ",
+                  "draw it on ", tags$strong(.noWS = "outside", "Select an area"), " then ",
+                  tags$strong(.noWS = "outside", "Custom area"), " and download ",
                   "the results."
                 )
               )
@@ -1347,11 +1300,11 @@ ui <- fluidPage(
           col_widths = c(6, 6)
         ),
         card(
-          card_header(tags$strong("What the tool shows")),
+          card_header(tags$strong(.noWS = "outside", "What the tool shows")),
           card_body(
             tags$ul(
               tags$li(
-                tags$strong("Ancient-type and shrub-stage woodland favour ",
+                tags$strong(.noWS = "outside", "Ancient-type and shrub-stage woodland favour ",
                             "different areas. "),
                 "Adding up to 40 ha of structurally complex (ancient-type) ",
                 "woodland to every eligible tetrad raises the Mature woodland ",
@@ -1361,7 +1314,7 @@ ui <- fluidPage(
                 "eastern areas (chart below)."
               ),
               tags$li(
-                tags$strong(
+                tags$strong(.noWS = "outside",
                   "The east overlaps more with wader priority areas. "
                 ),
                 "The example eastern areas have a larger share of tetrads in ",
@@ -1370,7 +1323,7 @@ ui <- fluidPage(
                 "east therefore need checking against wader maps."
               ),
               tags$li(
-                tags$strong("A large-scale strategy could combine both. "),
+                tags$strong(.noWS = "outside", "A large-scale strategy could combine both. "),
                 "Shrub-stage woodland may have less impact on breeding waders ",
                 "than mature woodland, so shrub-favouring birds and waders could ",
                 "co-exist in the east, while mature woodland birds are favoured ",
@@ -1380,7 +1333,7 @@ ui <- fluidPage(
                 "there are less reliable."
               ),
               tags$li(
-                tags$strong("Target areas can be compared. "),
+                tags$strong(.noWS = "outside", "Target areas can be compared. "),
                 "The chart shows, for example strategic nature areas (local ",
                 "authorities) in the west and east, the gain under each ",
                 "scenario and how much of the area is in the high Curlew ",
@@ -2633,7 +2586,7 @@ server <- function(input, output, session) {
           showNotification(
             calculation_error_message(
               error,
-              "Trees Outside Woodland comparison"
+              "Trees outside woodland comparison"
             ),
             type = "error",
             duration = 12
@@ -2649,7 +2602,7 @@ server <- function(input, output, session) {
         ) {
           showNotification(
             paste(
-              "No Trees Outside Woodland predictions intersect the saved areas.",
+              "No trees outside woodland predictions intersect the saved areas.",
               "These scenarios are available for England only."
             ),
             type = "warning",
@@ -2830,7 +2783,7 @@ server <- function(input, output, session) {
         showNotification(
           calculation_error_message(
             error,
-            "Woodland Expansion comparison"
+            "Woodland expansion comparison"
           ),
           type = "error",
           duration = 12
@@ -3471,7 +3424,7 @@ server <- function(input, output, session) {
       if (nrow(results) == 0 || all(is.na(results$scenario_mean))) {
         showNotification(
           paste(
-            "No Trees outside Woodland predictions are available for",
+            "No trees outside woodland predictions are available for",
             "this area. These scenarios are available for England only."
           ),
           type = "warning",

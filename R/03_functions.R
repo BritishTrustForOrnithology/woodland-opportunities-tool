@@ -578,20 +578,16 @@ model_reliability_note <- function(species_code) {
 
   advice <- switch(
     row$reliability,
-    Higher = "Maps are still exploratory, but this is the strongest model.",
-    Moderate = "Use the maps to compare places, not to estimate numbers.",
-    Lower = paste(
-      "Treat the maps as exploratory only; the model predicts poorly in",
-      "new regions."
-    )
+    Higher = "This is the best-performing model; the maps are still exploratory.",
+    Moderate = "Use the maps to compare places.",
+    Lower = "Treat the maps as exploratory; the model predicts less well in new regions."
   )
 
   tags$p(
     class = "form-text",
-    HTML(reliability_badge(species_code)), " Spatial ",
-    "cross-validation R\u00b2 = ", formatC(row$cv_r2, format = "f", digits = 2),
-    ", Spearman \u03c1 = ", formatC(row$cv_spearman, format = "f", digits = 2),
-    ". ", advice
+    HTML(reliability_badge(species_code)),
+    " Based on testing the model on land it had not seen (see the ",
+    "Uncertainty tab). ", advice
   )
 }
 
@@ -1482,10 +1478,10 @@ prepare_results_workbook <- function(results, wader_summary,
       "As above, for tetrads with fewer than 10 similar 2021-2040 tetrads.",
       "Percentage of the area's mapped land in each class of the breeding-wader maps (Calladine et al., 2022).",
       paste0(
-        "The predictions are estimates from statistical models and are not ",
-        "forecasts of bird numbers. They do not show uncertainty around ",
-        "individual predictions or whether woodland creation is suitable in a ",
-        "particular place."
+        "The predictions are relative abundance estimates from statistical ",
+        "models. The reliability rating and climate novelty columns indicate ",
+        "how far to trust them; uncertainty around individual predictions is ",
+        "not quantified."
       )
     )
   )
