@@ -291,12 +291,11 @@ ui <- fluidPage(
               tags$p(
                 tags$strong("Example uses: "),
                 "compare how different woodland types affect the birds (",
-                tags$em("Woodland expansion"), "); compare places, such as a ",
-                "local authority or an area you draw (",
-                tags$em("Strategic nature areas"), ", ", tags$em("Custom area"),
-                "); check where benefits overlap with breeding-wader priority ",
-                "areas (", tags$em("Wader comparison"), "). The ",
-                tags$em("Case studies"), " tab works through two examples."
+                tags$em("View scenarios"), "); get results for a local ",
+                "authority or an area you draw (", tags$em("Select an area"),
+                "); check how far to trust the predictions (",
+                tags$em("Uncertainty"), "). The ", tags$em("Case studies"),
+                " tab works through two examples."
               ),
               tags$p(
                 tags$strong("Code and data: "),
@@ -326,18 +325,26 @@ ui <- fluidPage(
                 "users to examine the modelled effects within places of interest."
               ),
               tags$p(
-                "Great Britain-wide results are available on the 'Woodland ",
-                "expansion' tab, and England-wide results on the 'Trees outside ",
-                "woodland' tab. The 'Climate baselines' tab shows the predicted ",
-                "effect of future climate without additional woodland or tree ",
-                "cover. Users can compare maps, view results for strategic nature ",
-                "areas, draw their own areas and download the results. Each scenario ",
-                "is described on the relevant tab."
+                tags$strong("View scenarios"), " has maps for the whole of Great ",
+                "Britain, or England for trees outside woodland: ",
+                tags$em("Climate baselines"), " (the predicted effect of future ",
+                "climate without additional woodland or tree cover), ",
+                tags$em("Woodland expansion"), ", ",
+                tags$em("Trees outside woodland (England)"), " and ",
+                tags$em("Wader comparison"), ". ",
+                tags$strong("Select an area"), " gives predictions for an ",
+                "area you draw (", tags$em("Custom area"), ") or for a local ",
+                "authority or other strategic area (",
+                tags$em("Strategic nature areas"), "), and the results can be ",
+                "downloaded. Each scenario is described where it is used."
               ),
               tags$p(
-                "The 'Case studies' tab gives two worked examples of what the ",
-                "tool can show. On the 'Woodland expansion' tab, each species has a ",
-                "model reliability note based on spatial cross-validation."
+                tags$strong("Uncertainty"), " shows where future-climate ",
+                "predictions are least reliable and how well each species' model ",
+                "predicts in new regions; each map is also labelled with the ",
+                "species' model reliability rating. ",
+                tags$strong("Case studies"), " gives two worked examples of what ",
+                "the tool can show."
               )
             ),
             accordion_panel(
@@ -404,736 +411,744 @@ ui <- fluidPage(
   ),
 
   nav_panel(
-    "Climate baselines",
-    map_guidance_accordion(
-      title = "About these predictions",
-      tags$p(
-        "This tab shows the predicted effect of climate on the distributions of ",
-        "the nine focal species and three grouped indices between 2021–2040 and ",
-        "2061–2080, assuming habitat ",
-        "remains unchanged. The maps show predicted abundance in each period and ",
-        "the change between them. These are the climate baselines used in the ",
-        "'Woodland expansion' and 'Trees outside woodland' scenarios."
-      ),
-      tags$p(
-        "The two abundance maps use the same colour scale for the selected ",
-        "species or index. On the change map, red shows a predicted increase and blue ",
-        "shows a predicted decrease. Change is shown relative to a typical high ",
-        "abundance for that species. All change maps use a scale from −50% to ",
-        "+50%. For example, +20% means the predicted increase equals 20% of the ",
-        "abundance of a typically high-abundance tetrad; it is the change ",
-        "compared with that reference value, and a 20% rise in the local ",
-        "population would be a different quantity."
-      ),
-      tags$p(
-        "Where future-climate predictions are less reliable is shown on the ",
-        tags$em("Uncertainty"), " tab."
-      )
-    ),
-    layout_columns(
-      card(
-        class = "scenario-builder-card",
-        height = 720,
-        card_body(
-          selectInput(
-            "climate_comparison_species",
-            "Species or index",
-            choices = climate_species_choices_named,
-            selected = "BF"
-          ),
-          selectInput(
-            "climate_baseline_map_type",
-            "Map",
-            choices = c(
-              "Current climate" = "current",
-              "2061–2080 climate" = "future_2061_2080",
-              "Relative change" = "relative_change"
-            ),
-            selected = "current"
-          ),
-          sliderInput(
-            "climate_comparison_opacity",
-            "Layer opacity",
-            min = 0.2,
-            max = 1,
-            value = 0.65,
-            step = 0.05
-          ),
-          actionButton(
-            "run_climate_comparison",
-            "Show map",
-            class = "btn-primary w-100"
-          ),
-          uiOutput("climate_reliability_note")
-        )
-      ),
-      card(
-        height = 720,
-        leafletOutput("climate_comparison_map", height = 718)
-      ),
-      class = "scenario-layout",
-      col_widths = c(3, 9)
-    ),
-    results_jump_bar(
-      "climate_results_section",
-      "Results available below",
-      "View the summary for the selected species."
-    ),
-    tags$div(
-      id = "climate_results_section",
-      accordion(
-        open = FALSE,
-        accordion_panel(
-          "Results",
-          tableOutput("climate_comparison_summary_table")
-        )
-      )
-    )
-  ),
-
-  nav_panel(
-    "Woodland expansion",
-    map_guidance_accordion(
-      title = "About these scenarios",
-      tags$p(
-        "These scenarios show how the predicted abundance of nine declining ",
-        "woodland bird species, or three grouped indices, could change under ",
-        "four hypothetical types of woodland expansion."
-      ),
-      tags$p(
-        "Each scenario adds up to 40 hectares of woodland to every eligible 2 × 2 ",
-        "km tetrad in Britain, equivalent to 10% of its area. Less woodland is ",
-        "added where there is insufficient eligible land. Woodland is not added ",
-        "above 600 metres or on mapped bog."
-      ),
-      tags$p(
-        "Within eligible tetrads, the model allocates new woodland by reducing ",
-        "the mapped area of arable land, grassland, heather and heather grassland. ",
-        "This is a modelling assumption that is necessary to consistently produce ",
-        "comparable scenarios, not a recommendation that these habitats should be ",
-        "converted to woodland. Urban, suburban, wetland and other non-convertible ",
-        "habitats are excluded from the scenarios."
-      ),
-      tags$ul(
-        tags$li(
-          tags$strong("Broadleaved expansion: "),
-          "adds broadleaved woodland."
-        ),
-        tags$li(
-          tags$strong("Conifer expansion: "),
-          "adds conifer woodland."
-        ),
-        tags$li(
-          tags$strong("Low-canopy young woodland: "),
-          "adds young, low-canopy broadleaved woodland to represent the early ",
-          "stages of woodland establishment and the retention of shrubby habitat."
-        ),
-        tags$li(
-          tags$strong("Structurally complex woodland: "),
-          "adds woodland with characteristics associated with ancient woodland. ",
-          "This represents possible longer-term benefits. It does not assume that ",
-          "newly created woodland immediately becomes ancient woodland."
-        )
-      ),
-      tags$p(
-        "These scenarios help users compare predicted bird responses among ",
-        "locations. They do not show where woodland creation is suitable or ",
-        "recommend where woodland should be created."
-      ),
-      tags$p(
-        "The map shows predicted change from the baseline for the same climate ",
-        "period. Change is shown relative to a typical high abundance for the ",
-        "selected species or index. Red shows an increase and blue shows a decrease. All ",
-        "maps use a scale from −50% to +50%. For example, +20% means the ",
-        "predicted increase equals 20% of the abundance of a typically ",
-        "high-abundance tetrad. The model reliability note under ",
-        "the controls shows how well each species' model predicts in new regions."
-      )
-    ),
-    layout_columns(
-      card(
-        class = "scenario-builder-card",
-        height = 820,
-        card_body(
-        selectInput(
-          "management_species",
-          "Species or index",
-          choices = management_species_choices_named,
-          selected = "BF"
-        ),
-        selectInput(
-          "management_climate",
-          "Climate",
-          choices = management_climate_choices_named,
-          selected = "current"
-        ),
-        selectInput(
-          "management_scenario",
-          "Scenario",
-          choices = management_map_scenario_choices_named,
-          selected = "broadleaved_expansion"
-        ),
-        actionButton(
-          "run_management_scenario",
-          "Show scenario",
-          class = "btn-primary w-100"
-        ),
-        results_table_button("management_results_section"),
-        uiOutput("management_reliability_note"),
-        sliderInput(
-          "management_opacity",
-          "Layer opacity",
-          min = 0.2,
-          max = 1,
-          value = 0.65,
-          step = 0.05
-        )
-        )
-      ),
-      card(
-        height = 820,
-        leafletOutput(
-          "management_map",
-          height = 818
-        )
-      ),
-      class = "scenario-layout",
-      col_widths = c(3, 9)
-    ),
-    tags$div(
-      id = "management_results_section",
-      accordion(
-        open = FALSE,
-        accordion_panel(
-          "Results table",
-          tableOutput("management_summary_table")
-        )
-      )
-    )
-  ),
-
-  nav_panel(
-    "Trees outside woodland (England)",
-    map_guidance_accordion(
-      title = "About these scenarios",
-      tags$p(
-        "Trees outside woodland include small groups, hedgerows and scattered ",
-        "or isolated trees outside areas of woodland. These scenarios are shown ",
-        "for the six focal species whose selected models included trees outside ",
-        "woodland: Bullfinch, Redstart, Mistle Thrush, Song Thrush, Willow ",
-        "Warbler and Tree Pipit."
-      ),
-      tags$p(
-        "Each map shows the predicted change from the baseline under the same ",
-        "climate period."
-      ),
-      tags$ul(
-        tags$li(
-          tags$strong("Widespread expansion: "),
-          "increases tree canopy cover outside woodland by 5 percentage points ",
-          "in every 2 × 2 km tetrad in England (20 hectares in a complete ",
-          "tetrad), up to a maximum of 100% cover."
-        ),
-        tags$li(
-          tags$strong("Expansion in least-wooded tetrads: "),
-          "in the third of English tetrads with the least existing woodland, ",
-          "raises tree canopy cover outside woodland to 5% wherever it is ",
-          "currently below 5%."
-        )
-      ),
-      tags$p(
-        "The trees outside woodland scenarios do not use the same elevation, ",
-        "mapped-bog or convertible land-cover restrictions as the woodland ",
-        "expansion scenarios."
-      ),
-      tags$p(
-        "The map shows predicted change from the baseline for the same climate ",
-        "period. Change is shown relative to a typical high abundance for the ",
-        "selected species or index. Red shows an increase and blue shows a decrease. All ",
-        "maps use a scale from −50% to +50%. For example, +20% means the ",
-        "predicted increase equals 20% of the abundance of a typically ",
-        "high-abundance tetrad."
-      ),
-      tags$p(
-        "These are hypothetical modelling scenarios. They do not identify where ",
-        "tree planting is suitable or recommend where additional trees should ",
-        "be planted."
-      ),
-      include_woodland_indices = FALSE
-    ),
-    layout_columns(
-      card(
-        class = "scenario-builder-card",
-        height = 800,
-        card_body(
-        selectInput(
-          "tow_species",
-          "Species",
-          choices = tow_species_choices_named,
-          selected = "BF"
-        ),
-        selectInput(
-          "tow_climate",
-          "Climate",
-          choices = tow_map_climate_choices_named,
-          selected = "current"
-        ),
-        selectInput(
-          "tow_scenario",
-          "Scenario",
-          choices = tow_map_intervention_choices_named,
-          selected = "uniform_plus_5pct"
-        ),
-        actionButton(
-          "run_tow_scenario",
-          "Show scenario",
-          class = "btn-primary w-100"
-        ),
-        results_table_button("tow_results_section"),
-        uiOutput("tow_reliability_note"),
-        sliderInput(
-          "tow_opacity",
-          "Layer opacity",
-          min = 0.2,
-          max = 1,
-          value = 0.65,
-          step = 0.05
-        )
-        )
-      ),
-      card(
-        height = 800,
-        leafletOutput("tow_map", height = 798)
-      ),
-      class = "scenario-layout",
-      col_widths = c(3, 9)
-    ),
-    tags$div(
-      id = "tow_results_section",
-      accordion(
-        open = FALSE,
-        accordion_panel(
-          "Results table",
-          tableOutput("tow_summary_table")
-        )
-      )
-    )
-  ),
-
-  nav_panel(
-    "Custom area",
-    map_guidance_accordion(
-      title = "About custom areas",
-      tags$p(
-        "This page is for land managers, project teams and planners who want ",
-        "results for a place they define themselves, such as an estate, ",
-        "catchment, landscape partnership area or project boundary."
-      ),
-      tags$p(
-        tags$strong("What to use the results for. "),
-        "Use them to compare options for your area: which woodland type is ",
-        "predicted to favour which species, how responses differ under the ",
-        "2061–2080 climate, and how your area compares with others you save. ",
-        "For example, a larger predicted response to low-canopy young woodland ",
-        "than to conifer woodland suggests that open, shrubby woodland stages ",
-        "suit the focal species better, which can inform the choice of ",
-        "woodland type or how long early stages are maintained in a plan."
-      ),
-      tags$p(
-        "Draw an area on the map, give it a name and save it. You can save ",
-        "several areas, then select the species, ",
-        "climate periods and scenarios for which you want predictions. ",
-        "Results are calculated and displayed separately for each saved area ",
-        "and can be downloaded."
-      ),
-      tags$p(
-        "Woodland bird results show the baseline abundance index and predicted ",
-        "change across each area. Wader results show the percentage of mapped ",
-        "land within each wader class. These are summaries for the whole area ",
-        "and do not show variation within it."
-      ),
-      tags$p(
-        "These results do not assess whether woodland creation or tree planting ",
-        "is suitable. Site designations, protected species and other ecological ",
-        "or land-use constraints may make planting unsuitable in some or all of ",
-        "a saved area."
-      ),
-      tags$p(
-        "Trees outside woodland predictions are available only within England. ",
-        "Saved areas and results are deleted when the app session ends."
-      ),
-      limitations_content = custom_area_limitations_paragraphs()
-    ),
-    card(
-      class = "mb-3 saved-areas-card",
-      card_header("Saved areas"),
-      card_body(uiOutput("aoi_status"))
-    ),
-    layout_columns(
-      card(
-        class = "scenario-builder-card",
-        height = 760,
-        card_body(
-        actionButton(
-          "start_aoi_drawing",
-          "Draw area",
-          class = "btn-primary w-100",
-          onclick = paste0(
-            "var tool=document.querySelector(",
-            "'#aoi_map .leaflet-draw-draw-polygon');",
-            "if(tool){tool.click();}"
-          )
-        ),
-        tags$p(
-          class = "aoi-draw-help",
-          "Close the polygon to name and save it."
-        ),
-        selectInput(
-          "aoi_scenario_type",
-          "Scenario type",
-          choices = c(
-            "Woodland expansion" = "woodland",
-            "Trees outside woodland" = "tow"
-          ),
-          selected = "woodland"
-        ),
-        conditionalPanel(
-          condition = "input.aoi_scenario_type == 'woodland'",
-          selectizeInput(
-            "aoi_species",
-            "Species or indices",
-            choices = management_species_choices_named,
-            selected = "BF",
-            multiple = TRUE
-          ),
-          checkboxGroupInput(
-            "aoi_climates",
-            "Climate periods",
-            choices = management_climate_choices_named,
-            selected = management_climate_order
-          ),
-          selectizeInput(
-            "aoi_scenarios",
-            "Scenarios",
-            choices = management_scenario_choices_named,
-            selected = "broadleaved_expansion",
-            multiple = TRUE
-          )
-        ),
-        conditionalPanel(
-          condition = "input.aoi_scenario_type == 'tow'",
-          selectizeInput(
-            "aoi_tow_species",
-            "Species",
-            choices = tow_species_choices_named,
-            selected = "WW",
-            multiple = TRUE
-          ),
-          checkboxGroupInput(
-            "aoi_tow_climates",
-            "Climate periods",
-            choices = tow_map_climate_choices_named,
-            selected = "current"
-          ),
-          selectizeInput(
-            "aoi_tow_interventions",
-            "Trees outside woodland scenarios",
-            choices = tow_area_intervention_choices_named,
-            selected = "uniform_plus_5pct",
-            multiple = TRUE
+    "View scenarios",
+    navset_pill(
+      id = "view_scenarios_tabs",
+      nav_panel(
+        "Climate baselines",
+        map_guidance_accordion(
+          title = "About these predictions",
+          tags$p(
+            "This tab shows the predicted effect of climate on the distributions of ",
+            "the nine focal species and three grouped indices between 2021–2040 and ",
+            "2061–2080, assuming habitat ",
+            "remains unchanged. The maps show predicted abundance in each period and ",
+            "the change between them. These are the climate baselines used in the ",
+            "'Woodland expansion' and 'Trees outside woodland' scenarios."
           ),
           tags$p(
-            class = "form-text",
-            "Trees outside woodland predictions are available for England only."
-          )
-        ),
-        actionButton(
-          "calculate_aoi",
-          "Generate predictions",
-          class = "btn-primary w-100",
-          onclick = paste0(
-            "this.disabled=true;",
-            "this.setAttribute('aria-busy','true');"
-          )
-        ),
-        actionButton(
-          "request_download_aoi_results",
-          "Download results",
-          class = "btn-download w-100"
-        )
-        )
-      ),
-      card(
-        height = 760,
-        leafletOutput("aoi_map", height = 758)
-      ),
-      class = "scenario-layout",
-      col_widths = c(3, 9)
-    ),
-    results_jump_bar(
-      "aoi_results_section",
-      "Results for your saved areas appear below",
-      "Generate predictions, then view or download the results table."
-    ),
-    tags$div(
-      id = "aoi_results_section",
-      accordion(
-        open = FALSE,
-        multiple = TRUE,
-        accordion_panel(
-          "Results table",
-          tags$h4(textOutput("aoi_results_heading", inline = TRUE)),
-          tableOutput("aoi_results_table")
-        ),
-        accordion_panel(
-          "Wader index classes",
+            "The two abundance maps use the same colour scale for the selected ",
+            "species or index. On the change map, red shows a predicted increase and blue ",
+            "shows a predicted decrease. Change is shown relative to a typical high ",
+            "abundance for that species. All change maps use a scale from −50% to ",
+            "+50%. For example, +20% means the predicted increase equals 20% of the ",
+            "abundance of a typically high-abundance tetrad; it is the change ",
+            "compared with that reference value, and a 20% rise in the local ",
+            "population would be a different quantity."
+          ),
           tags$p(
-            "Percentage of the mapped area within each wader class, shown ",
-            "separately for every saved area."
-          ),
-          plotOutput("aoi_wader_class_plot", height = 310),
-          tableOutput("aoi_wader_class_table")
-        )
-      )
-    )
-  ),
-
-  nav_panel(
-    "Strategic nature areas",
-    map_guidance_accordion(
-      title = "About strategic nature areas",
-      tags$p(
-        "This page is for people working at regional or strategic scales. It ",
-        "provides results for predefined areas used in nature planning: Local ",
-        "Nature Recovery Strategy areas in England, Area Statement areas in ",
-        "Wales and local authority areas in Scotland."
-      ),
-      tags$p(
-        "Select an area from the list or by clicking it on the map. Then choose ",
-        "the species, climate periods and scenarios for which you want ",
-        "predictions. Results for the selected area can be viewed and downloaded."
-      ),
-      tags$p(
-        "Woodland bird results show the baseline abundance index and predicted ",
-        "change across the selected area. Wader results show the percentage of ",
-        "mapped land within each wader class. These are summaries for the whole ",
-        "area and do not show variation within it."
-      )
-    ),
-    layout_columns(
-      card(
-        class = "scenario-builder-card",
-        height = 720,
-        card_body(
-        selectInput(
-          "strategic_area_area",
-          "Area",
-          choices = area_choices_named,
-          selected = as.character(area_choices_tbl$.lnrs_id[[1]])
-        ),
-        selectInput(
-          "strategic_area_type",
-          "Scenario type",
-          choices = c(
-            "Woodland expansion scenarios" = "woodland",
-            "Trees outside woodland scenarios" = "tow"
-          ),
-          selected = "woodland"
-        ),
-        conditionalPanel(
-          condition = "input.strategic_area_type == 'woodland'",
-          selectizeInput(
-            "strategic_area_species",
-            "Species or indices",
-            choices = management_species_choices_named,
-            selected = "BF",
-            multiple = TRUE
-          ),
-          checkboxGroupInput(
-            "strategic_area_climates",
-            "Climate periods",
-            choices = management_climate_choices_named,
-            selected = management_climate_order
-          ),
-          selectizeInput(
-            "strategic_area_scenarios",
-            "Scenarios",
-            choices = management_scenario_choices_named,
-            selected = "broadleaved_expansion",
-            multiple = TRUE
+            "Where future-climate predictions are less reliable is shown on the ",
+            tags$em("Uncertainty"), " tab."
           )
         ),
-        conditionalPanel(
-          condition = "input.strategic_area_type == 'tow'",
-          selectizeInput(
-            "strategic_area_tow_species",
-            "Species",
-            choices = tow_species_choices_named,
-            selected = "BF",
-            multiple = TRUE
-          ),
-          checkboxGroupInput(
-            "strategic_area_tow_climates",
-            "Climate periods",
-            choices = tow_map_climate_choices_named,
-            selected = "current"
-          ),
-          selectizeInput(
-            "strategic_area_tow_interventions",
-            "Trees outside woodland scenarios",
-            choices = tow_area_intervention_choices_named,
-            selected = "uniform_plus_5pct",
-            multiple = TRUE
-          )
-        ),
-        actionButton(
-          "calculate_strategic_area",
-          "Generate predictions",
-          class = "btn-primary w-100",
-          onclick = paste0(
-            "this.disabled=true;",
-            "this.setAttribute('aria-busy','true');"
-          )
-        )
-        )
-      ),
-      card(
-        height = 720,
-        leafletOutput("lnrs_map", height = 718)
-      ),
-      class = "scenario-layout",
-      col_widths = c(3, 9)
-    ),
-    results_jump_bar(
-      "strategic_results_section",
-      "Results and downloads available below",
-      "Generate predictions, then view the bird results and wader-class summary."
-    ),
-    tags$div(
-      id = "strategic_results_section",
-      accordion(
-        open = FALSE,
-        multiple = TRUE,
-        accordion_panel(
-          "Predictions for selected strategic area",
-          uiOutput("selected_area_summary_header"),
-          tableOutput("strategic_area_results_table"),
-          actionButton(
-            "request_download_lnrs_summary",
-            "Download results",
-            class = "btn-download"
-          )
-        ),
-        accordion_panel(
-          "Wader index classes",
-          tags$p(
-            "Percentage of the mapped area within the selected strategic nature ",
-            "area in each wader class."
-          ),
-          plotOutput("strategic_wader_class_plot", height = 310),
-          tableOutput("strategic_wader_class_table")
-        )
-      )
-    )
-  ),
-
-  nav_panel(
-    "Wader comparison",
-    map_guidance_accordion(
-      title = "About this comparison",
-      tags$p(
-        "This tab compares current-climate baseline and scenario predictions ",
-        "for three grouped woodland bird indices with the BTO breeding-wader ",
-        "zonal maps in Calladine et al. (2022). It can ",
-        "help identify where predicted benefits for woodland birds overlap with ",
-        "areas of greater importance for Curlew and other breeding waders."
-      ),
-      tags$p(
-        "The wader maps classify modelled relative density for Curlew, a ",
-        "five-species farmland-wader index and a ten-species all-wader index ",
-        "from very low to very high. They do not predict how waders would ",
-        "respond to woodland creation or climate change. The species included ",
-        "in each index are listed in the 'About the wader indices' panel."
-      ),
-      tags$p(
-        "No future-climate predictions are included because equivalent future ",
-        "projections do not exist for the wader zonal maps."
-      ),
-      tags$p(
-        "Select a map for each panel. The map views are linked by default, so ",
-        "panning or zooming one map also moves the other."
-      ),
-      tags$p(
-        "Calladine, J., Border, J., O’Connell, P. & Wilson, M. (2022). ",
-        tags$em(
-          "Modelling important areas for breeding waders as a tool to target ",
-          "conservation and minimise conflicts with land use change."
-        ),
-        " ",
-        tags$em("Journal for Nature Conservation"),
-        ", 70, 126267. ",
-        tags$a(
-          href = "https://doi.org/10.1016/j.jnc.2022.126267",
-          target = "_blank",
-          rel = "noopener noreferrer",
-          "View publication"
-        )
-      ),
-      include_wader_indices = TRUE,
-      limitations_content = wader_comparison_limitations_paragraphs()
-    ),
-    card(
-      class = "mb-3 comparison-controls-card",
-      card_body(
         layout_columns(
-          selectizeInput(
-            "wader_comparison_left_layer",
-            "Left map",
-            choices = comparison_map_choices,
-            selected = "wader::curlew_index",
-            options = list(
-              placeholder = "Start typing an index or scenario name",
-              openOnFocus = FALSE,
-              closeAfterSelect = TRUE,
-              maxOptions = 200
+          card(
+            class = "scenario-builder-card",
+            height = 720,
+            card_body(
+              selectInput(
+                "climate_comparison_species",
+                "Species or index",
+                choices = climate_species_choices_named,
+                selected = "BF"
+              ),
+              selectInput(
+                "climate_baseline_map_type",
+                "Map",
+                choices = c(
+                  "Current climate" = "current",
+                  "2061–2080 climate" = "future_2061_2080",
+                  "Relative change" = "relative_change"
+                ),
+                selected = "current"
+              ),
+              sliderInput(
+                "climate_comparison_opacity",
+                "Layer opacity",
+                min = 0.2,
+                max = 1,
+                value = 0.65,
+                step = 0.05
+              ),
+              actionButton(
+                "run_climate_comparison",
+                "Show map",
+                class = "btn-primary w-100"
+              ),
+              uiOutput("climate_reliability_note")
             )
           ),
-          selectizeInput(
-            "wader_comparison_right_layer",
-            "Right map",
-            choices = comparison_map_choices,
-            selected = paste(
-              "woodland_index",
-              "declining_woodland_bird_index",
-              "baseline",
-              sep = "::"
+          card(
+            height = 720,
+            leafletOutput("climate_comparison_map", height = 718)
+          ),
+          class = "scenario-layout",
+          col_widths = c(3, 9)
+        ),
+        results_jump_bar(
+          "climate_results_section",
+          "Results available below",
+          "View the summary for the selected species."
+        ),
+        tags$div(
+          id = "climate_results_section",
+          accordion(
+            open = FALSE,
+            accordion_panel(
+              "Results",
+              tableOutput("climate_comparison_summary_table")
+            )
+          )
+        )
+      ),
+      nav_panel(
+        "Woodland expansion",
+        map_guidance_accordion(
+          title = "About these scenarios",
+          tags$p(
+            "These scenarios show how the predicted abundance of nine declining ",
+            "woodland bird species, or three grouped indices, could change under ",
+            "four hypothetical types of woodland expansion."
+          ),
+          tags$p(
+            "Each scenario adds up to 40 hectares of woodland to every eligible 2 × 2 ",
+            "km tetrad in Britain, equivalent to 10% of its area. Less woodland is ",
+            "added where there is insufficient eligible land. Woodland is not added ",
+            "above 600 metres or on mapped bog."
+          ),
+          tags$p(
+            "Within eligible tetrads, the model allocates new woodland by reducing ",
+            "the mapped area of arable land, grassland, heather and heather grassland. ",
+            "This is a modelling assumption that is necessary to consistently produce ",
+            "comparable scenarios, not a recommendation that these habitats should be ",
+            "converted to woodland. Urban, suburban, wetland and other non-convertible ",
+            "habitats are excluded from the scenarios."
+          ),
+          tags$ul(
+            tags$li(
+              tags$strong("Broadleaved expansion: "),
+              "adds broadleaved woodland."
             ),
-            options = list(
-              placeholder = "Start typing an index or scenario name",
-              openOnFocus = FALSE,
-              closeAfterSelect = TRUE,
-              maxOptions = 200
+            tags$li(
+              tags$strong("Conifer expansion: "),
+              "adds conifer woodland."
+            ),
+            tags$li(
+              tags$strong("Low-canopy young woodland: "),
+              "adds young, low-canopy broadleaved woodland to represent the early ",
+              "stages of woodland establishment and the retention of shrubby habitat."
+            ),
+            tags$li(
+              tags$strong("Structurally complex woodland: "),
+              "adds woodland with characteristics associated with ancient woodland. ",
+              "This represents possible longer-term benefits. It does not assume that ",
+              "newly created woodland immediately becomes ancient woodland."
             )
           ),
-          checkboxInput(
-            "wader_comparison_link_maps",
-            "Keep map views linked",
-            value = TRUE
+          tags$p(
+            "These scenarios help users compare predicted bird responses among ",
+            "locations. They do not show where woodland creation is suitable or ",
+            "recommend where woodland should be created."
           ),
-          col_widths = c(5, 5, 2)
+          tags$p(
+            "The map shows predicted change from the baseline for the same climate ",
+            "period. Change is shown relative to a typical high abundance for the ",
+            "selected species or index. Red shows an increase and blue shows a decrease. All ",
+            "maps use a scale from −50% to +50%. For example, +20% means the ",
+            "predicted increase equals 20% of the abundance of a typically ",
+            "high-abundance tetrad. The model reliability note under ",
+            "the controls shows how well each species' model predicts in new regions."
+          )
+        ),
+        layout_columns(
+          card(
+            class = "scenario-builder-card",
+            height = 820,
+            card_body(
+            selectInput(
+              "management_species",
+              "Species or index",
+              choices = management_species_choices_named,
+              selected = "BF"
+            ),
+            selectInput(
+              "management_climate",
+              "Climate",
+              choices = management_climate_choices_named,
+              selected = "current"
+            ),
+            selectInput(
+              "management_scenario",
+              "Scenario",
+              choices = management_map_scenario_choices_named,
+              selected = "broadleaved_expansion"
+            ),
+            actionButton(
+              "run_management_scenario",
+              "Show scenario",
+              class = "btn-primary w-100"
+            ),
+            results_table_button("management_results_section"),
+            uiOutput("management_reliability_note"),
+            sliderInput(
+              "management_opacity",
+              "Layer opacity",
+              min = 0.2,
+              max = 1,
+              value = 0.65,
+              step = 0.05
+            )
+            )
+          ),
+          card(
+            height = 820,
+            leafletOutput(
+              "management_map",
+              height = 818
+            )
+          ),
+          class = "scenario-layout",
+          col_widths = c(3, 9)
+        ),
+        tags$div(
+          id = "management_results_section",
+          accordion(
+            open = FALSE,
+            accordion_panel(
+              "Results table",
+              tableOutput("management_summary_table")
+            )
+          )
+        )
+      ),
+      nav_panel(
+        "Trees outside woodland (England)",
+        map_guidance_accordion(
+          title = "About these scenarios",
+          tags$p(
+            "Trees outside woodland include small groups, hedgerows and scattered ",
+            "or isolated trees outside areas of woodland. These scenarios are shown ",
+            "for the six focal species whose selected models included trees outside ",
+            "woodland: Bullfinch, Redstart, Mistle Thrush, Song Thrush, Willow ",
+            "Warbler and Tree Pipit."
+          ),
+          tags$p(
+            "Each map shows the predicted change from the baseline under the same ",
+            "climate period."
+          ),
+          tags$ul(
+            tags$li(
+              tags$strong("Widespread expansion: "),
+              "increases tree canopy cover outside woodland by 5 percentage points ",
+              "in every 2 × 2 km tetrad in England (20 hectares in a complete ",
+              "tetrad), up to a maximum of 100% cover."
+            ),
+            tags$li(
+              tags$strong("Expansion in least-wooded tetrads: "),
+              "in the third of English tetrads with the least existing woodland, ",
+              "raises tree canopy cover outside woodland to 5% wherever it is ",
+              "currently below 5%."
+            )
+          ),
+          tags$p(
+            "The trees outside woodland scenarios do not use the same elevation, ",
+            "mapped-bog or convertible land-cover restrictions as the woodland ",
+            "expansion scenarios."
+          ),
+          tags$p(
+            "The map shows predicted change from the baseline for the same climate ",
+            "period. Change is shown relative to a typical high abundance for the ",
+            "selected species or index. Red shows an increase and blue shows a decrease. All ",
+            "maps use a scale from −50% to +50%. For example, +20% means the ",
+            "predicted increase equals 20% of the abundance of a typically ",
+            "high-abundance tetrad."
+          ),
+          tags$p(
+            "These are hypothetical modelling scenarios. They do not identify where ",
+            "tree planting is suitable or recommend where additional trees should ",
+            "be planted."
+          ),
+          include_woodland_indices = FALSE
+        ),
+        layout_columns(
+          card(
+            class = "scenario-builder-card",
+            height = 800,
+            card_body(
+            selectInput(
+              "tow_species",
+              "Species",
+              choices = tow_species_choices_named,
+              selected = "BF"
+            ),
+            selectInput(
+              "tow_climate",
+              "Climate",
+              choices = tow_map_climate_choices_named,
+              selected = "current"
+            ),
+            selectInput(
+              "tow_scenario",
+              "Scenario",
+              choices = tow_map_intervention_choices_named,
+              selected = "uniform_plus_5pct"
+            ),
+            actionButton(
+              "run_tow_scenario",
+              "Show scenario",
+              class = "btn-primary w-100"
+            ),
+            results_table_button("tow_results_section"),
+            uiOutput("tow_reliability_note"),
+            sliderInput(
+              "tow_opacity",
+              "Layer opacity",
+              min = 0.2,
+              max = 1,
+              value = 0.65,
+              step = 0.05
+            )
+            )
+          ),
+          card(
+            height = 800,
+            leafletOutput("tow_map", height = 798)
+          ),
+          class = "scenario-layout",
+          col_widths = c(3, 9)
+        ),
+        tags$div(
+          id = "tow_results_section",
+          accordion(
+            open = FALSE,
+            accordion_panel(
+              "Results table",
+              tableOutput("tow_summary_table")
+            )
+          )
+        )
+      ),
+      nav_panel(
+        "Wader comparison",
+        map_guidance_accordion(
+          title = "About this comparison",
+          tags$p(
+            "This tab compares current-climate baseline and scenario predictions ",
+            "for three grouped woodland bird indices with the BTO breeding-wader ",
+            "zonal maps in Calladine et al. (2022). It can ",
+            "help identify where predicted benefits for woodland birds overlap with ",
+            "areas of greater importance for Curlew and other breeding waders."
+          ),
+          tags$p(
+            "The wader maps classify modelled relative density for Curlew, a ",
+            "five-species farmland-wader index and a ten-species all-wader index ",
+            "from very low to very high. They do not predict how waders would ",
+            "respond to woodland creation or climate change. The species included ",
+            "in each index are listed in the 'About the wader indices' panel."
+          ),
+          tags$p(
+            "No future-climate predictions are included because equivalent future ",
+            "projections do not exist for the wader zonal maps."
+          ),
+          tags$p(
+            "Select a map for each panel. The map views are linked by default, so ",
+            "panning or zooming one map also moves the other."
+          ),
+          tags$p(
+            "Calladine, J., Border, J., O’Connell, P. & Wilson, M. (2022). ",
+            tags$em(
+              "Modelling important areas for breeding waders as a tool to target ",
+              "conservation and minimise conflicts with land use change."
+            ),
+            " ",
+            tags$em("Journal for Nature Conservation"),
+            ", 70, 126267. ",
+            tags$a(
+              href = "https://doi.org/10.1016/j.jnc.2022.126267",
+              target = "_blank",
+              rel = "noopener noreferrer",
+              "View publication"
+            )
+          ),
+          include_wader_indices = TRUE,
+          limitations_content = wader_comparison_limitations_paragraphs()
+        ),
+        card(
+          class = "mb-3 comparison-controls-card",
+          card_body(
+            layout_columns(
+              selectizeInput(
+                "wader_comparison_left_layer",
+                "Left map",
+                choices = comparison_map_choices,
+                selected = "wader::curlew_index",
+                options = list(
+                  placeholder = "Start typing an index or scenario name",
+                  openOnFocus = FALSE,
+                  closeAfterSelect = TRUE,
+                  maxOptions = 200
+                )
+              ),
+              selectizeInput(
+                "wader_comparison_right_layer",
+                "Right map",
+                choices = comparison_map_choices,
+                selected = paste(
+                  "woodland_index",
+                  "declining_woodland_bird_index",
+                  "baseline",
+                  sep = "::"
+                ),
+                options = list(
+                  placeholder = "Start typing an index or scenario name",
+                  openOnFocus = FALSE,
+                  closeAfterSelect = TRUE,
+                  maxOptions = 200
+                )
+              ),
+              checkboxInput(
+                "wader_comparison_link_maps",
+                "Keep map views linked",
+                value = TRUE
+              ),
+              col_widths = c(5, 5, 2)
+            )
+          )
+        ),
+        layout_columns(
+          card(
+            card_header(textOutput("wader_comparison_left_heading", inline = TRUE)),
+            leafletOutput("wader_comparison_left_map", height = 720)
+          ),
+          card(
+            card_header(textOutput("wader_comparison_right_heading", inline = TRUE)),
+            leafletOutput("wader_comparison_right_map", height = 720)
+          ),
+          col_widths = c(6, 6)
         )
       )
-    ),
-    layout_columns(
-      card(
-        card_header(textOutput("wader_comparison_left_heading", inline = TRUE)),
-        leafletOutput("wader_comparison_left_map", height = 720)
+    )
+  ),
+
+  nav_panel(
+    "Select an area",
+    navset_pill(
+      id = "area_results_tabs",
+      nav_panel(
+        "Custom area",
+        map_guidance_accordion(
+          title = "About custom areas",
+          tags$p(
+            "This page is for land managers, project teams and planners who want ",
+            "results for a place they define themselves, such as an estate, ",
+            "catchment, landscape partnership area or project boundary."
+          ),
+          tags$p(
+            tags$strong("What to use the results for. "),
+            "Use them to compare options for your area: which woodland type is ",
+            "predicted to favour which species, how responses differ under the ",
+            "2061–2080 climate, and how your area compares with others you save. ",
+            "For example, a larger predicted response to low-canopy young woodland ",
+            "than to conifer woodland suggests that open, shrubby woodland stages ",
+            "suit the focal species better, which can inform the choice of ",
+            "woodland type or how long early stages are maintained in a plan."
+          ),
+          tags$p(
+            "Draw an area on the map, give it a name and save it. You can save ",
+            "several areas, then select the species, ",
+            "climate periods and scenarios for which you want predictions. ",
+            "Results are calculated and displayed separately for each saved area ",
+            "and can be downloaded."
+          ),
+          tags$p(
+            "Woodland bird results show the baseline abundance index and predicted ",
+            "change across each area. Wader results show the percentage of mapped ",
+            "land within each wader class. These are summaries for the whole area ",
+            "and do not show variation within it."
+          ),
+          tags$p(
+            "These results do not assess whether woodland creation or tree planting ",
+            "is suitable. Site designations, protected species and other ecological ",
+            "or land-use constraints may make planting unsuitable in some or all of ",
+            "a saved area."
+          ),
+          tags$p(
+            "Trees outside woodland predictions are available only within England. ",
+            "Saved areas and results are deleted when the app session ends."
+          ),
+          limitations_content = custom_area_limitations_paragraphs()
+        ),
+        card(
+          class = "mb-3 saved-areas-card",
+          card_header("Saved areas"),
+          card_body(uiOutput("aoi_status"))
+        ),
+        layout_columns(
+          card(
+            class = "scenario-builder-card",
+            height = 760,
+            card_body(
+            actionButton(
+              "start_aoi_drawing",
+              "Draw area",
+              class = "btn-primary w-100",
+              onclick = paste0(
+                "var tool=document.querySelector(",
+                "'#aoi_map .leaflet-draw-draw-polygon');",
+                "if(tool){tool.click();}"
+              )
+            ),
+            tags$p(
+              class = "aoi-draw-help",
+              "Close the polygon to name and save it."
+            ),
+            selectInput(
+              "aoi_scenario_type",
+              "Scenario type",
+              choices = c(
+                "Woodland expansion" = "woodland",
+                "Trees outside woodland" = "tow"
+              ),
+              selected = "woodland"
+            ),
+            conditionalPanel(
+              condition = "input.aoi_scenario_type == 'woodland'",
+              selectizeInput(
+                "aoi_species",
+                "Species or indices",
+                choices = management_species_choices_named,
+                selected = "BF",
+                multiple = TRUE
+              ),
+              checkboxGroupInput(
+                "aoi_climates",
+                "Climate periods",
+                choices = management_climate_choices_named,
+                selected = management_climate_order
+              ),
+              selectizeInput(
+                "aoi_scenarios",
+                "Scenarios",
+                choices = management_scenario_choices_named,
+                selected = "broadleaved_expansion",
+                multiple = TRUE
+              )
+            ),
+            conditionalPanel(
+              condition = "input.aoi_scenario_type == 'tow'",
+              selectizeInput(
+                "aoi_tow_species",
+                "Species",
+                choices = tow_species_choices_named,
+                selected = "WW",
+                multiple = TRUE
+              ),
+              checkboxGroupInput(
+                "aoi_tow_climates",
+                "Climate periods",
+                choices = tow_map_climate_choices_named,
+                selected = "current"
+              ),
+              selectizeInput(
+                "aoi_tow_interventions",
+                "Trees outside woodland scenarios",
+                choices = tow_area_intervention_choices_named,
+                selected = "uniform_plus_5pct",
+                multiple = TRUE
+              ),
+              tags$p(
+                class = "form-text",
+                "Trees outside woodland predictions are available for England only."
+              )
+            ),
+            actionButton(
+              "calculate_aoi",
+              "Generate predictions",
+              class = "btn-primary w-100",
+              onclick = paste0(
+                "this.disabled=true;",
+                "this.setAttribute('aria-busy','true');"
+              )
+            ),
+            actionButton(
+              "request_download_aoi_results",
+              "Download results",
+              class = "btn-download w-100"
+            )
+            )
+          ),
+          card(
+            height = 760,
+            leafletOutput("aoi_map", height = 758)
+          ),
+          class = "scenario-layout",
+          col_widths = c(3, 9)
+        ),
+        results_jump_bar(
+          "aoi_results_section",
+          "Results for your saved areas appear below",
+          "Generate predictions, then view or download the results table."
+        ),
+        tags$div(
+          id = "aoi_results_section",
+          accordion(
+            open = FALSE,
+            multiple = TRUE,
+            accordion_panel(
+              "Results table",
+              tags$h4(textOutput("aoi_results_heading", inline = TRUE)),
+              tableOutput("aoi_results_table")
+            ),
+            accordion_panel(
+              "Wader index classes",
+              tags$p(
+                "Percentage of the mapped area within each wader class, shown ",
+                "separately for every saved area."
+              ),
+              plotOutput("aoi_wader_class_plot", height = 310),
+              tableOutput("aoi_wader_class_table")
+            )
+          )
+        )
       ),
-      card(
-        card_header(textOutput("wader_comparison_right_heading", inline = TRUE)),
-        leafletOutput("wader_comparison_right_map", height = 720)
-      ),
-      col_widths = c(6, 6)
+      nav_panel(
+        "Strategic nature areas",
+        map_guidance_accordion(
+          title = "About strategic nature areas",
+          tags$p(
+            "This page is for people working at regional or strategic scales. It ",
+            "provides results for predefined areas used in nature planning: Local ",
+            "Nature Recovery Strategy areas in England, Area Statement areas in ",
+            "Wales and local authority areas in Scotland."
+          ),
+          tags$p(
+            "Select an area from the list or by clicking it on the map. Then choose ",
+            "the species, climate periods and scenarios for which you want ",
+            "predictions. Results for the selected area can be viewed and downloaded."
+          ),
+          tags$p(
+            "Woodland bird results show the baseline abundance index and predicted ",
+            "change across the selected area. Wader results show the percentage of ",
+            "mapped land within each wader class. These are summaries for the whole ",
+            "area and do not show variation within it."
+          )
+        ),
+        layout_columns(
+          card(
+            class = "scenario-builder-card",
+            height = 720,
+            card_body(
+            selectInput(
+              "strategic_area_area",
+              "Area",
+              choices = area_choices_named,
+              selected = as.character(area_choices_tbl$.lnrs_id[[1]])
+            ),
+            selectInput(
+              "strategic_area_type",
+              "Scenario type",
+              choices = c(
+                "Woodland expansion scenarios" = "woodland",
+                "Trees outside woodland scenarios" = "tow"
+              ),
+              selected = "woodland"
+            ),
+            conditionalPanel(
+              condition = "input.strategic_area_type == 'woodland'",
+              selectizeInput(
+                "strategic_area_species",
+                "Species or indices",
+                choices = management_species_choices_named,
+                selected = "BF",
+                multiple = TRUE
+              ),
+              checkboxGroupInput(
+                "strategic_area_climates",
+                "Climate periods",
+                choices = management_climate_choices_named,
+                selected = management_climate_order
+              ),
+              selectizeInput(
+                "strategic_area_scenarios",
+                "Scenarios",
+                choices = management_scenario_choices_named,
+                selected = "broadleaved_expansion",
+                multiple = TRUE
+              )
+            ),
+            conditionalPanel(
+              condition = "input.strategic_area_type == 'tow'",
+              selectizeInput(
+                "strategic_area_tow_species",
+                "Species",
+                choices = tow_species_choices_named,
+                selected = "BF",
+                multiple = TRUE
+              ),
+              checkboxGroupInput(
+                "strategic_area_tow_climates",
+                "Climate periods",
+                choices = tow_map_climate_choices_named,
+                selected = "current"
+              ),
+              selectizeInput(
+                "strategic_area_tow_interventions",
+                "Trees outside woodland scenarios",
+                choices = tow_area_intervention_choices_named,
+                selected = "uniform_plus_5pct",
+                multiple = TRUE
+              )
+            ),
+            actionButton(
+              "calculate_strategic_area",
+              "Generate predictions",
+              class = "btn-primary w-100",
+              onclick = paste0(
+                "this.disabled=true;",
+                "this.setAttribute('aria-busy','true');"
+              )
+            )
+            )
+          ),
+          card(
+            height = 720,
+            leafletOutput("lnrs_map", height = 718)
+          ),
+          class = "scenario-layout",
+          col_widths = c(3, 9)
+        ),
+        results_jump_bar(
+          "strategic_results_section",
+          "Results and downloads available below",
+          "Generate predictions, then view the bird results and wader-class summary."
+        ),
+        tags$div(
+          id = "strategic_results_section",
+          accordion(
+            open = FALSE,
+            multiple = TRUE,
+            accordion_panel(
+              "Predictions for selected strategic area",
+              uiOutput("selected_area_summary_header"),
+              tableOutput("strategic_area_results_table"),
+              actionButton(
+                "request_download_lnrs_summary",
+                "Download results",
+                class = "btn-download"
+              )
+            ),
+            accordion_panel(
+              "Wader index classes",
+              tags$p(
+                "Percentage of the mapped area within the selected strategic nature ",
+                "area in each wader class."
+              ),
+              plotOutput("strategic_wader_class_plot", height = 310),
+              tableOutput("strategic_wader_class_table")
+            )
+          )
+        )
+      )
     )
   ),
 
@@ -1233,13 +1248,15 @@ ui <- fluidPage(
             card_body(
               tags$ol(
                 tags$li(
-                  "On ", tags$strong("Climate baselines"), ", choose Willow ",
+                  "On ", tags$strong("View scenarios"), " then ",
+                  tags$strong("Climate baselines"), ", choose Willow ",
                   "Warbler and compare the current and 2061–2080 maps, ",
                   "then the relative change map. Red marks predicted ",
                   "increases and blue decreases."
                 ),
                 tags$li(
-                  "On ", tags$strong("Woodland expansion"), ", keep Willow ",
+                  "On ", tags$strong("View scenarios"), " then ",
+                  tags$strong("Woodland expansion"), ", keep Willow ",
                   "Warbler and the 2061–2080 climate, then step through ",
                   "the four scenarios. Compare ",
                   tags$em("Low-canopy young woodland"), " (shrub stage) ",
@@ -1247,7 +1264,8 @@ ui <- fluidPage(
                   " (ancient-type)."
                 ),
                 tags$li(
-                  "Open ", tags$strong("Custom area"), " and draw one area in ",
+                  "Open ", tags$strong("Select an area"), " then ",
+                  tags$strong("Custom area"), " and draw one area in ",
                   "the south and one in the north. Select both climate ",
                   "periods and the scenarios, then generate predictions to ",
                   "compare them side by side."
@@ -1356,7 +1374,8 @@ ui <- fluidPage(
             card_body(
               tags$ol(
                 tags$li(
-                  "On ", tags$strong("Woodland expansion"), ", map the ",
+                  "On ", tags$strong("View scenarios"), " then ",
+                  tags$strong("Woodland expansion"), ", map the ",
                   "Mature woodland bird index under ",
                   tags$em("Structurally complex woodland"), " (the ",
                   "ancient-type scenario), then the Shrub-favouring bird ",
@@ -1365,20 +1384,23 @@ ui <- fluidPage(
                   "the west and east."
                 ),
                 tags$li(
-                  "On ", tags$strong("Wader comparison"), ", set one map to ",
+                  "On ", tags$strong("View scenarios"), " then ",
+                  tags$strong("Wader comparison"), ", set one map to ",
                   "the Curlew index and the other to a woodland bird index ",
                   "scenario. Look for places where strong woodland-bird ",
                   "benefits coincide with High or Very high wader classes."
                 ),
                 tags$li(
-                  "On ", tags$strong("Strategic nature areas"), ", select ",
+                  "On ", tags$strong("Select an area"), " then ",
+                  tags$strong("Strategic nature areas"), ", select ",
                   "Scottish local authorities of interest and generate ",
                   "predictions. The wader-class chart shows the share of each ",
                   "area in each class."
                 ),
                 tags$li(
                   "For a project area that does not match a local authority, ",
-                  "draw it on ", tags$strong("Custom area"), " and download ",
+                  "draw it on ", tags$strong("Select an area"), " then ",
+                  tags$strong("Custom area"), " and download ",
                   "the results."
                 )
               )
@@ -1424,8 +1446,7 @@ ui <- fluidPage(
                 "The chart shows, for example strategic nature areas (local ",
                 "authorities) in the west and east, the gain under each ",
                 "scenario and how much of the area is in the high Curlew ",
-                "classes. For other areas use Strategic nature areas or ",
-                "Custom area."
+                "classes. For other areas use the Select an area tab."
               )
             ),
             tags$p(
@@ -1726,8 +1747,11 @@ server <- function(input, output, session) {
     invisible(NULL)
   }
 
-  observeEvent(input$woodland_tabs, {
-    if (!identical(input$woodland_tabs, "Strategic nature areas")) {
+  observeEvent(list(input$woodland_tabs, input$area_results_tabs), {
+    if (
+      !identical(input$woodland_tabs, "Select an area") ||
+        !identical(input$area_results_tabs, "Strategic nature areas")
+    ) {
       return()
     }
 

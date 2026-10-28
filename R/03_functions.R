@@ -1102,7 +1102,7 @@ prepare_user_polygon <- function(polygon) {
           digits = 0,
           big.mark = ","
         ),
-        " km². Draw a smaller area or use the Strategic Nature Areas tab."
+        " km². Draw a smaller area or use Select an area > Strategic nature areas."
       )
     )
   }
