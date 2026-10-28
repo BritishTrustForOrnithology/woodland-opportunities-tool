@@ -265,22 +265,24 @@ ui <- fluidPage(
                 "conditions."
               ),
               tags$p(
-                "It supports early-stage exploration of the potential consequences ",
-                "of woodland creation and tree planting, providing predictions of ",
-                "how nine declining woodland ",
-                "bird species could respond to woodland expansion and, for six of ",
-                "these species, increased tree cover outside woodland. The climate ",
-                "and woodland-expansion predictions can also be viewed as three ",
-                "grouped indices. Users can explore how these predicted ",
-                "responses vary among places, woodland types, stages of development ",
-                "and climate periods."
+                "The tool supports strategic planning at a large spatial scale, ",
+                "and early-stage exploration of the potential consequences of ",
+                "woodland creation and tree planting. It provides predictions of ",
+                "how nine declining woodland bird species could respond to ",
+                "woodland expansion and, for six of these species, increased ",
+                "tree cover outside woodland. The climate and woodland-expansion ",
+                "predictions can also be viewed as three grouped indices (the ",
+                "declining woodland bird index, the shrub-favouring bird index ",
+                "and the mature woodland bird index). Users can explore how ",
+                "these predicted responses vary among places, woodland types, ",
+                "stages of development and climate periods."
               ),
               tags$p(
                 "Users can view maps and extract predictions for predefined areas ",
                 "or areas they draw themselves. Results should be considered ",
-                "alongside local ecological ",
-                "knowledge and information about protected habitats, peat, soils, ",
-                "land ownership and other environmental and social constraints."
+                "alongside local ecological knowledge and information about ",
+                "protected habitats, peat, soils, land ownership and other ",
+                "environmental and social constraints."
               )
             ),
             accordion_panel(
