@@ -70,10 +70,6 @@ limitations_paragraphs <- function() {
       "and rainfall that are not currently experienced in Britain. These are ",
       "extrapolations and may be less reliable. The climate novelty map on the ",
       "Uncertainty tab shows where this applies."
-    ),
-    tags$p(
-      "Additionally, this tool does not assess whether woodland creation or ",
-      "tree planting is suitable or practical in a particular location."
     )
   )
 }
@@ -113,17 +109,13 @@ custom_area_limitations_paragraphs <- function() {
       "administrative boundaries."
     ),
     tags$p(
-      "These predictions are mapped at 2 × 2 km tetrad resolution, so results ",
-      "for areas containing only a few tetrads may therefore be strongly ",
-      "influenced by individual cells. These prediction summaries can conceal ",
-      "important variation within the area and do not identify where in a ",
-      "tetrad particular values occur."
+      "Predictions are mapped at 2 × 2 km tetrad resolution, so results for ",
+      "areas with only a few tetrads can be strongly influenced by individual ",
+      "cells, and summaries can conceal variation within the area."
     ),
     tags$p(
-      "Information on site designations, protected species and other ecological ",
-      "or land-use constraints are not included in this tool, and the tool does ",
-      "not provide information on whether woodland creation or tree planting is ",
-      "suitable at a site."
+      "Site designations, protected species and other ecological or land-use ",
+      "constraints are not included."
     )
   )
 }
@@ -140,17 +132,17 @@ woodland_index_explanation <- function() {
     ),
     tags$ul(
       tags$li(
-        tags$strong("Declining woodland bird index: "),
+        tags$strong(.noWS = "outside", "Declining woodland bird index: "),
         "all nine focal species — Bullfinch, Spotted Flycatcher, Redstart, ",
         "Mistle Thrush, Song Thrush, Wood Warbler, Willow Warbler, Garden ",
         "Warbler and Tree Pipit."
       ),
       tags$li(
-        tags$strong("Shrub-favouring bird index: "),
+        tags$strong(.noWS = "outside", "Shrub-favouring bird index: "),
         "Bullfinch, Willow Warbler, Garden Warbler and Tree Pipit."
       ),
       tags$li(
-        tags$strong("Mature woodland bird index: "),
+        tags$strong(.noWS = "outside", "Mature woodland bird index: "),
         "Spotted Flycatcher, Redstart, Mistle Thrush, Song Thrush and Wood ",
         "Warbler."
       )
@@ -266,15 +258,15 @@ ui <- fluidPage(
             accordion_panel(
               "Summary",
               tags$p(
-                tags$strong("The question it answers: "),
-                "if woodland or tree cover were increased in an area, how might ",
-                "declining woodland birds respond, now and under future climate ",
-                "conditions?"
+                "The purpose of ", tags$em(.noWS = "outside", "Woodland Opportunities"),
+                " is to ",
+                "explore how declining woodland birds might respond if woodland or ",
+                "tree cover were increased in an area, now and under future climate ",
+                "conditions."
               ),
               tags$p(
-                tags$em("Woodland Opportunities"),
-                " supports early-stage exploration of the potential consequences ",
-                "of woodland creation and tree planting. It provides predictions of ",
+                "It supports early-stage exploration of the potential consequences ",
+                "of woodland creation and tree planting, providing predictions of ",
                 "how nine declining woodland ",
                 "bird species could respond to woodland expansion and, for six of ",
                 "these species, increased tree cover outside woodland. The climate ",
@@ -290,15 +282,6 @@ ui <- fluidPage(
                 "place. Results should be considered alongside local ecological ",
                 "knowledge and information about protected habitats, peat, soils, ",
                 "land ownership and other environmental and social constraints."
-              ),
-              tags$p(
-                tags$strong("Example uses: "),
-                "compare how different woodland types affect the birds (",
-                tags$em("View scenarios"), "); get results for a local ",
-                "authority or an area you draw (", tags$em("Select an area"),
-                "); check how far to trust the predictions (",
-                tags$em("Uncertainty"), "). The ", tags$em("Case studies"),
-                " tab works through two examples."
               )
             ),
             accordion_panel(
@@ -320,25 +303,25 @@ ui <- fluidPage(
                 "users to examine the modelled effects within places of interest."
               ),
               tags$p(
-                tags$strong("View scenarios"), " has maps for the whole of Great ",
+                tags$strong(.noWS = "outside", "View scenarios"), " has maps for the whole of Great ",
                 "Britain, or England for trees outside woodland: ",
-                tags$em("Climate baselines"), " (the predicted effect of future ",
+                tags$em(.noWS = "outside", "Climate baselines"), " (the predicted effect of future ",
                 "climate without additional woodland or tree cover), ",
-                tags$em("Woodland expansion"), ", ",
-                tags$em("Trees outside woodland (England)"), " and ",
-                tags$em("Wader comparison"), ". ",
-                tags$strong("Select an area"), " gives predictions for an ",
-                "area you draw (", tags$em("Custom area"), ") or for a local ",
+                tags$em(.noWS = "outside", "Woodland expansion"), ", ",
+                tags$em(.noWS = "outside", "Trees outside woodland (England)"), " and ",
+                tags$em(.noWS = "outside", "Wader comparison"), ". ",
+                tags$strong(.noWS = "outside", "Select an area"), " gives predictions for an ",
+                "area you draw (", tags$em(.noWS = "outside", "Custom area"), ") or for a local ",
                 "authority or other strategic area (",
-                tags$em("Strategic nature areas"), "), and the results can be ",
+                tags$em(.noWS = "outside", "Strategic nature areas"), "), and the results can be ",
                 "downloaded. Each scenario is described where it is used."
               ),
               tags$p(
-                tags$strong("Uncertainty"), " shows where future-climate ",
+                tags$strong(.noWS = "outside", "Uncertainty"), " shows where future-climate ",
                 "predictions are least reliable and how well each species' model ",
                 "predicts in new regions; each map is also labelled with the ",
                 "species' model reliability rating. ",
-                tags$strong("Case studies"), " gives two worked examples of what ",
+                tags$strong(.noWS = "outside", "Case studies"), " gives two worked examples of what ",
                 "the tool can show."
               )
             ),
@@ -361,7 +344,7 @@ ui <- fluidPage(
     ),
     layout_columns(
       card(
-        card_header(tags$strong("Project partners")),
+        card_header(tags$strong(.noWS = "outside", "Project partners")),
         card_body(
           tags$div(
             class = "partner-logos",
@@ -381,7 +364,7 @@ ui <- fluidPage(
           ),
           tags$p(
             "The project was funded by the ",
-            tags$a(
+            tags$a(.noWS = "outside", 
               href = paste0(
                 "https://www.cambridgeconservation.org/projects/",
                 "where-will-new-woodlands-yield-the-greatest-benefits-for-",
@@ -394,14 +377,14 @@ ui <- fluidPage(
           ),
           tags$p(
             "Contact: ",
-            tags$a(
+            tags$a(.noWS = "outside", 
               href = "mailto:david.jarrett@bto.org",
               "david.jarrett@bto.org"
             )
           ),
           tags$p(
-            tags$strong("Code and data: "),
-            tags$a(
+            tags$strong(.noWS = "outside", "Code and data: "),
+            tags$a(.noWS = "outside", 
               href = "https://github.com/davidjarrett4/woodland-opportunities",
               target = "_blank", rel = "noopener",
               "github.com/davidjarrett4/woodland-opportunities"
