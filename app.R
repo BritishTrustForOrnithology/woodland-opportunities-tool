@@ -282,47 +282,9 @@ ui <- fluidPage(
                 "or areas they draw themselves. Results should be considered ",
                 "alongside local ecological knowledge and information about ",
                 "protected habitats, peat, soils, land ownership and other ",
-                "environmental and social constraints."
-              )
-            ),
-            accordion_panel(
-              "How it works",
-              tags$p(
-                "The tool predicts how nine declining woodland bird species could ",
-                "respond to different climate and woodland-expansion scenarios. ",
-                "Trees outside woodland scenarios are shown for the six species ",
-                "whose selected models included trees outside woodland. For each ",
-                "scenario, maps show the predicted ",
-                "change in bird abundance compared with the baseline for the same ",
-                "climate period."
-              ),
-              tags$p(
-                "Each scenario applies the same rules across all eligible areas ",
-                "in Great Britain, or across England for trees outside woodland, ",
-                "allowing users to examine the modelled effects within places of ",
-                "interest."
-              ),
-              tags$p(
-                tags$strong(.noWS = "outside", "View scenarios"), " has maps for the whole of Great ",
-                "Britain, or England for trees outside woodland: ",
-                tags$em(.noWS = "outside", "Climate baselines"), " (the predicted effect of future ",
-                "climate without additional woodland or tree cover), ",
-                tags$em(.noWS = "outside", "Woodland expansion"), ", ",
-                tags$em(.noWS = "outside", "Trees outside woodland (England)"), " and ",
-                tags$em(.noWS = "outside", "Wader comparison"), ". ",
-                tags$strong(.noWS = "outside", "Select an area"), " gives predictions for an ",
-                "area you draw (", tags$em(.noWS = "outside", "Custom area"), ") or for a local ",
-                "authority or other strategic area (",
-                tags$em(.noWS = "outside", "Strategic nature areas"), "), and the results can be ",
-                "downloaded. Each scenario is described where it is used."
-              ),
-              tags$p(
-                tags$strong(.noWS = "outside", "Uncertainty"), " shows where future-climate ",
-                "predictions are least reliable and how well each species' model ",
-                "predicts in new regions; each map is also labelled with the ",
-                "species' model reliability rating. ",
-                tags$strong(.noWS = "outside", "Case studies"), " gives two worked examples of what ",
-                "the tool can show."
+                "environmental and social constraints. Eligible areas are the ",
+                "same across all scenarios, and the rules for each scenario are ",
+                "described in the relevant section of the tool."
               )
             ),
             accordion_panel(
