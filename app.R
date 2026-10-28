@@ -1232,7 +1232,10 @@ ui <- fluidPage(
               "2061–2080 without it (same climate). ",
               tags$strong("Net: "), "2061–2080 with the woodland added, ",
               "against 2021–2040 with no new woodland, so it combines the ",
-              "climate and woodland effects."
+              "climate and woodland effects. ",
+              tags$strong("Colours: "),
+              "red is an increase and blue is a decrease; darker shades mean ",
+              "a larger change (under 25%, 25–49%, 50% or more)."
             ),
             tableOutput("cs_ww_table")
           )
@@ -1389,18 +1392,18 @@ server <- function(input, output, session) {
     data.frame(
       `Northing band` = ww$Band,
       `Climate effect` =
-        cs_pct(ww$`Climate change alone (%)`),
+        cs_shaded_pct(ww$`Climate change alone (%)`),
       `Ancient-type effect` =
-        cs_pct(ww$fut_future_2061_2080_ancient_type_expansion),
+        cs_shaded_pct(ww$fut_future_2061_2080_ancient_type_expansion),
       `Shrub-stage effect` =
-        cs_pct(ww$fut_future_2061_2080_scattered_regeneration),
+        cs_shaded_pct(ww$fut_future_2061_2080_scattered_regeneration),
       `Net: climate + ancient-type` =
-        cs_pct(ww$net_future_2061_2080_ancient_type_expansion),
+        cs_shaded_pct(ww$net_future_2061_2080_ancient_type_expansion),
       `Net: climate + shrub-stage` =
-        cs_pct(ww$net_future_2061_2080_scattered_regeneration),
+        cs_shaded_pct(ww$net_future_2061_2080_scattered_regeneration),
       check.names = FALSE
     )
-  }, align = "l", striped = TRUE, spacing = "s")
+  }, align = "l", striped = TRUE, spacing = "s", sanitize.text.function = identity)
 
   output$cs_sc_table <- renderTable({
     mature <- "Mature woodland bird index"

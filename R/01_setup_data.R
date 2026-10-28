@@ -491,6 +491,24 @@ cs_pct <- function(x, digits = 0) {
   )
 }
 
+# Percentage as a shaded HTML cell: blue for a decrease, red for an increase,
+# darker for larger changes (under 25%, 25-49%, 50% or more).
+cs_shaded_pct <- function(x, digits = 0) {
+  shade <- function(v) {
+    level <- findInterval(abs(v), c(25, 50)) + 1
+    fills <- if (v < 0) c("#c6dbef", "#6baed6", "#2171b5") else c("#fcbba1", "#fb6a4a", "#cb181d")
+    list(fill = fills[[level]], text = if (level == 3) "#ffffff" else "#1d1d1b")
+  }
+  vapply(seq_along(x), function(i) {
+    s <- shade(x[[i]])
+    paste0(
+      "<div style='background:", s$fill, ";color:", s$text,
+      ";padding:2px 8px;text-align:center;border-radius:3px;'>",
+      cs_pct(x[[i]], digits), "</div>"
+    )
+  }, character(1))
+}
+
 # One value from the Scotland side or local-authority summaries.
 cs_scot_value <- function(table, unit, group, scenario, column,
                           climate = "current") {
