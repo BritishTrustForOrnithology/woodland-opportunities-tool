@@ -145,6 +145,35 @@ app_css <- tags$head(
         box-shadow: none;
       }
 
+      /* Sub-tabs (View scenarios, Select an area, Case studies): white boxes
+         with a curved green outline, set lower than the top-level tabs. */
+      .woodland-tabs .nav-pills {
+        gap: 10px;
+        flex-wrap: wrap;
+        margin: 22px 0 16px;
+      }
+
+      .woodland-tabs .nav-pills .nav-link {
+        background: #ffffff !important;
+        color: var(--bto-green) !important;
+        border: 2px solid var(--bto-green);
+        border-radius: 12px;
+        padding: 4px 14px;
+        font-size: 0.85rem;
+        font-weight: 600;
+      }
+
+      .woodland-tabs .nav-pills .nav-link:hover,
+      .woodland-tabs .nav-pills .nav-link:focus {
+        background: #eef4e8 !important;
+      }
+
+      .woodland-tabs .nav-pills .nav-link.active,
+      .woodland-tabs .nav-pills .show > .nav-link {
+        background: var(--bto-green) !important;
+        color: #ffffff !important;
+      }
+
       .woodland-tabs .nav-tabs .nav-link:not(.active):hover,
       .woodland-tabs .nav-tabs .nav-link:not(.active):focus {
         color: #2F5518 !important;
