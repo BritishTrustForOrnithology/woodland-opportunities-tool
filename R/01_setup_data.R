@@ -210,6 +210,18 @@ data_dir <- file.path(project_dir, "data")
 lookup_dir <- file.path(data_dir, "lookups")
 strategic_dir <- file.path(data_dir, "strategic")
 
+# Tetrad-level climate analogue counts (script 36): how many 2021-2040 tetrads
+# share each tetrad's projected 2061-2080 March-July climate. Used for the
+# climate novelty columns in the area downloads.
+climate_novelty_tetrads <- readRDS(
+  file.path(lookup_dir, "climate_novelty_tetrads.rds")
+)
+climate_novelty_points <- sf::st_as_sf(
+  climate_novelty_tetrads,
+  coords = c("easting", "northing"),
+  crs = 27700
+)
+
 # ----------------------------
 # 1b. Curlew and all-wader comparison layers
 # ----------------------------

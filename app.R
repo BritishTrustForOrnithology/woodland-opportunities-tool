@@ -1502,6 +1502,8 @@ server <- function(input, output, session) {
   selected_lnrs_id <- reactiveVal(as.integer(area_choices_tbl$.lnrs_id[[1]]))
   aoi_wader_class_summary <- reactiveVal(NULL)
   strategic_wader_class_summary <- reactiveVal(NULL)
+  aoi_novelty_summary <- reactiveVal(NULL)
+  strategic_novelty_summary <- reactiveVal(NULL)
   strategic_area_results_numeric <- reactiveVal(NULL)
 
   # ----------------------------
@@ -2556,6 +2558,17 @@ server <- function(input, output, session) {
     }
     aoi_wader_class_summary(wader_classes)
 
+    aoi_novelty_summary(tryCatch(
+      purrr::map_dfr(areas, function(area) {
+        extract_climate_novelty_summary(area$polygon) |>
+          mutate(area_name = area$name, .before = 1)
+      }),
+      error = function(error) {
+        message("Climate-novelty summary failed: ", conditionMessage(error))
+        NULL
+      }
+    ))
+
     if (identical(input$aoi_scenario_type, "tow")) {
       combinations <- tidyr::crossing(
         species = as.character(input$aoi_tow_species),
@@ -3017,16 +3030,16 @@ server <- function(input, output, session) {
         "all_saved_areas",
         "_predictions_",
         format(Sys.Date(), "%Y%m%d"),
-        ".csv"
+        ".xlsx"
       )
     },
     content = function(file) {
       results <- aoi_results_numeric()
       wader_summary <- aoi_wader_class_summary()
       req(results, wader_summary)
-      readr::write_csv(
-        prepare_results_download(results, wader_summary),
-        file
+      writexl::write_xlsx(
+        prepare_results_workbook(results, wader_summary, aoi_novelty_summary()),
+        path = file
       )
     }
   )
@@ -3367,6 +3380,15 @@ server <- function(input, output, session) {
       return()
     }
     strategic_wader_class_summary(wader_classes)
+
+    strategic_novelty_summary(tryCatch(
+      extract_climate_novelty_summary(area_polygon) |>
+        mutate(area_name = .env$area_name, .before = 1),
+      error = function(error) {
+        message("Climate-novelty summary failed: ", conditionMessage(error))
+        NULL
+      }
+    ))
 
     message(
       "Strategic-area calculation started: area=",
@@ -3834,7 +3856,7 @@ server <- function(input, output, session) {
       paste0(
         "strategic_area_scenario_results_",
         format(Sys.Date(), "%Y%m%d"),
-        ".csv"
+        ".xlsx"
       )
     },
     content = function(file) {
@@ -3842,9 +3864,11 @@ server <- function(input, output, session) {
       wader_summary <- strategic_wader_class_summary()
       req(results, wader_summary)
 
-      readr::write_csv(
-        prepare_results_download(results, wader_summary),
-        file
+      writexl::write_xlsx(
+        prepare_results_workbook(
+          results, wader_summary, strategic_novelty_summary()
+        ),
+        path = file
       )
     }
   )

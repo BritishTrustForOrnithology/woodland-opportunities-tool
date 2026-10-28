@@ -520,13 +520,18 @@ reliability_badge_colours <- c(
 
 # Small coloured pill (HTML string) giving the model's spatial cross-validation
 # reliability; "Mixed" for the grouped indices.
-reliability_badge <- function(species_code) {
+model_reliability_level <- function(species_code) {
   level <- if (species_code %in% names(woodland_index_species_members)) {
     "Mixed"
   } else {
     model_cv_performance$reliability[model_cv_performance$species == species_code]
   }
-  if (length(level) != 1) return("")
+  if (length(level) != 1) NA_character_ else level
+}
+
+reliability_badge <- function(species_code) {
+  level <- model_reliability_level(species_code)
+  if (is.na(level)) return("")
 
   paste0(
     "<span style='display:inline-block;padding:1px 8px;border-radius:10px;",
@@ -1385,25 +1390,113 @@ append_wader_class_download_columns <- function(results, summary_data) {
   left_join(results, class_columns, by = c("Area" = "area_name"))
 }
 
-prepare_results_download <- function(results, wader_summary) {
-  if (nrow(results) == 0) {
-    return(results)
-  }
+# Share of an area's tetrads (tetrad centres inside the area) whose projected
+# 2061-2080 climate has no analogue, or fewer than 10, in 2021-2040.
+extract_climate_novelty_summary <- function(polygon) {
+  polygon_27700 <- sf::st_make_valid(sf::st_transform(polygon, 27700))
+  inside <- lengths(sf::st_intersects(climate_novelty_points, polygon_27700)) > 0
+  counts <- climate_novelty_points$analogue_tetrads[inside]
 
-  download_rows <- tibble(
+  tibble(
+    novelty_tetrads = length(counts),
+    no_analogue_pct = if (length(counts) > 0) 100 * mean(counts == 0) else NA_real_,
+    few_analogues_pct = if (length(counts) > 0) 100 * mean(counts < 10) else NA_real_
+  )
+}
+
+# Workbook for the area downloads: predictions (one row per area, species or
+# index, climate period and scenario), an area summary (one row per area) and
+# notes explaining the columns and the uncertainty information.
+prepare_results_workbook <- function(results, wader_summary,
+                                     novelty_summary = NULL) {
+  predictions <- tibble(
     Area = results$area_name,
-    `Area (km²)` = round(results$area_km2, 2),
     `Scenario type` = results$scenario_type,
     `Species or index` = results$species_name,
+    `Model reliability rating` = vapply(
+      results$species, model_reliability_level, character(1)
+    ),
     `Climate period` = results$climate_label,
     Scenario = results$scenario_label,
     `Baseline abundance index` = round(results$baseline_mean, 3),
-    `Intersecting tetrads` = as.integer(results$n_intersecting_cells),
-    `Predicted change from baseline (%)` = round(
-      results$percent_mean_change,
-      2
+    `Predicted change from baseline (%)` = round(results$percent_mean_change, 2)
+  )
+
+  area_summary <- results |>
+    group_by(area_name) |>
+    summarise(
+      `Area (km²)` = round(first(area_km2), 2),
+      `Intersecting tetrads` = as.integer(max(n_intersecting_cells)),
+      .groups = "drop"
+    ) |>
+    rename(Area = area_name)
+
+  if (!is.null(novelty_summary) && nrow(novelty_summary) > 0) {
+    area_summary <- left_join(
+      area_summary,
+      novelty_summary |>
+        transmute(
+          Area = area_name,
+          `Tetrads with no 2061-2080 climate analogue (%)` =
+            round(no_analogue_pct, 1),
+          `Tetrads with fewer than 10 climate analogues (%)` =
+            round(few_analogues_pct, 1)
+        ),
+      by = "Area"
+    )
+  }
+  area_summary <- append_wader_class_download_columns(area_summary, wader_summary) |>
+    mutate(across(ends_with("(% of mapped area)"), ~ round(.x, 1)))
+
+  notes <- tibble(
+    Item = c(
+      "Tool",
+      "Downloaded",
+      "Sheet: Predictions",
+      "Sheet: Area summary",
+      "Intersecting tetrads",
+      "Baseline abundance index",
+      "Predicted change from baseline (%)",
+      "Model reliability rating",
+      "Tetrads with no 2061-2080 climate analogue (%)",
+      "Tetrads with fewer than 10 climate analogues (%)",
+      "Wader class columns",
+      "Interpretation"
+    ),
+    Description = c(
+      "Woodland Opportunities, https://bto-scotland.shinyapps.io/Woodland-opportunities/",
+      format(Sys.Date(), "%d %B %Y"),
+      "One row per area, species or index, climate period and scenario.",
+      "One row per area: size, number of tetrads, climate novelty and the share of the mapped area in each wader class.",
+      "Number of 2 x 2 km tetrads whose cells intersect the area, so it includes tetrads that are only partly inside it.",
+      "Predicted relative abundance index for the area under the baseline for the same climate period.",
+      "Predicted change in the area's abundance index under the scenario, relative to the baseline for the same climate period.",
+      paste0(
+        "Plain-language reading of the species model's spatial cross-validation ",
+        "(Spearman rank correlation): Higher (0.50 or more), Moderate (0.35 to ",
+        "0.49) or Lower (below 0.35). Mixed for the grouped indices, which ",
+        "combine species with different ratings. See the Uncertainty tab."
+      ),
+      paste0(
+        "Share of the area's tetrads whose projected 2061-2080 March-July ",
+        "temperature and rainfall do not occur in any 2021-2040 tetrad, so ",
+        "future-climate predictions there are extrapolations. Applies to all ",
+        "species and to future-climate rows."
+      ),
+      "As above, for tetrads with fewer than 10 similar 2021-2040 tetrads.",
+      "Percentage of the area's mapped land in each class of the breeding-wader maps (Calladine et al., 2022).",
+      paste0(
+        "The predictions are estimates from statistical models and are not ",
+        "forecasts of bird numbers. They do not show uncertainty around ",
+        "individual predictions or whether woodland creation is suitable in a ",
+        "particular place."
+      )
     )
   )
 
-  append_wader_class_download_columns(download_rows, wader_summary)
+  list(
+    Predictions = predictions,
+    `Area summary` = area_summary,
+    Notes = notes
+  )
 }
