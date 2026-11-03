@@ -475,7 +475,10 @@ ui <- fluidPage(
             tags$li(
               tags$strong(.noWS = "outside", "Low-canopy woodland: "),
               "adds young, low-canopy broadleaved woodland to represent the early ",
-              "stages of woodland establishment and the retention of shrubby habitat."
+              "stages of woodland establishment and the retention of shrubby habitat. ",
+              "Redstart shows no response to low-canopy woodland, so this scenario ",
+              "is not predicted for Redstart, and Redstart stays at its baseline ",
+              "abundance within the grouped indices."
             ),
             tags$li(
               tags$strong(.noWS = "outside", "Structurally complex woodland: "),
@@ -1886,6 +1889,18 @@ server <- function(input, output, session) {
       input$management_opacity
     )
 
+    if (!management_combination_available(
+      input$management_species,
+      input$management_scenario
+    )) {
+      showNotification(
+        management_unavailable_message,
+        type = "message",
+        duration = 8
+      )
+      return()
+    }
+
     lyr <- make_management_prediction_layer(
       species_code = input$management_species,
       climate_period = input$management_climate,
@@ -2624,6 +2639,20 @@ server <- function(input, output, session) {
       climate_id = as.character(input$aoi_climates),
       scenario_id = as.character(input$aoi_scenarios)
     )
+
+    if (any(!management_combination_available(
+      combinations$species,
+      combinations$scenario_id
+    ))) {
+      showNotification(
+        management_unavailable_message,
+        type = "message",
+        duration = 8
+      )
+      combinations <- combinations |>
+        filter(management_combination_available(species, scenario_id))
+      if (nrow(combinations) == 0) return()
+    }
 
     if (nrow(combinations) > max_prediction_combinations) {
       showNotification(
@@ -3437,6 +3466,20 @@ server <- function(input, output, session) {
         climate_id = as.character(input$strategic_area_climates),
         scenario_id = as.character(input$strategic_area_scenarios)
       )
+
+      if (any(!management_combination_available(
+        combinations$species,
+        combinations$scenario_id
+      ))) {
+        showNotification(
+          management_unavailable_message,
+          type = "message",
+          duration = 8
+        )
+        combinations <- combinations |>
+          filter(management_combination_available(species, scenario_id))
+        if (nrow(combinations) == 0) return()
+      }
 
       if (nrow(combinations) > max_prediction_combinations) {
         showNotification(

@@ -130,9 +130,29 @@ management_expected_species <- c(
 management_lookup_coverage <- management_raster_lookup |>
   count(species, climate_id, scenario_id, name = "n_rows")
 
+# Redstart shows no response to low-canopy woodland, so it has no prediction
+# for that scenario. Its value is held at baseline in the grouped indices.
+management_unavailable_combinations <- tibble::tibble(
+  species = "RT",
+  scenario_id = "scattered_regeneration"
+)
+
+management_combination_available <- function(species, scenario_id) {
+  !paste(species, scenario_id) %in% paste(
+    management_unavailable_combinations$species,
+    management_unavailable_combinations$scenario_id
+  )
+}
+
+management_unavailable_message <- paste0(
+  "Redstart shows no response to low-canopy woodland, so it is not ",
+  "predicted for that scenario."
+)
+
 if (
   nrow(management_lookup_coverage) !=
-    length(management_expected_species) * 2L * 5L ||
+    length(management_expected_species) * 2L * 5L -
+      2L * nrow(management_unavailable_combinations) ||
     any(management_lookup_coverage$n_rows != 1L) ||
     !setequal(management_lookup_coverage$species, management_expected_species) ||
     !setequal(
@@ -448,7 +468,7 @@ model_cv_performance <- tibble::tribble(
   "BF", TRUE, TRUE, TRUE, 0.07, 0.36,
   "GW", TRUE, TRUE, TRUE, 0.09, 0.36,
   "MT", TRUE, TRUE, FALSE, 0.10, 0.33,
-  "RT", FALSE, TRUE, FALSE, 0.19, 0.38,
+  "RT", TRUE, TRUE, TRUE, 0.20, 0.38,
   "ST", TRUE, TRUE, TRUE, 0.16, 0.47,
   "SF", TRUE, TRUE, TRUE, 0.06, 0.25,
   "TP", TRUE, TRUE, TRUE, 0.12, 0.37,
