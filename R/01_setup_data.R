@@ -933,7 +933,8 @@ if (
 area_framework_colour_lookup <- c(
   "England LNRS" = "#5e9732",
   "Scotland Local Authority" = "#9b5ba4",
-  "Wales Area Statement" = "#568ebd"
+  "Wales Area Statement" = "#568ebd",
+  "Country" = "#3d3d3d"
 )
 
 unexpected_area_frameworks <- setdiff(
@@ -964,8 +965,17 @@ area_choices_tbl <- lnrs_sf |>
   distinct(.lnrs_id, .lnrs_name, .area_framework) |>
   arrange(.area_framework, .lnrs_name) |>
   mutate(
-    area_choice_label = paste0(.lnrs_name, " — ", .area_framework)
+    area_choice_label = if_else(
+      .area_framework == "Country",
+      paste0(.lnrs_name, " — whole country"),
+      paste0(.lnrs_name, " — ", .area_framework)
+    )
   )
+
+# Start on the first named area (not the whole-country entries, which are listed first).
+default_area_id <- area_choices_tbl$.lnrs_id[
+  area_choices_tbl$.area_framework != "Country"
+][[1]]
 
 area_choices_named <- setNames(
   as.character(area_choices_tbl$.lnrs_id),

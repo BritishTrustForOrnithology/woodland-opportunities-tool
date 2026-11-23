@@ -545,7 +545,7 @@ model_reliability_level <- function(species_code) {
   if (length(level) != 1) NA_character_ else level
 }
 
-reliability_badge <- function(species_code) {
+reliability_badge <- function(species_code, warn = FALSE) {
   level <- model_reliability_level(species_code)
   if (is.na(level)) return("")
 
@@ -553,6 +553,7 @@ reliability_badge <- function(species_code) {
     "<span style='display:inline-block;padding:1px 8px;border-radius:10px;",
     "font-size:11px;font-weight:600;color:#fff;background:",
     reliability_badge_colours[[level]], ";'>Model reliability: ", level,
+    if (warn && identical(level, "Lower")) " – treat as exploratory",
     "</span>"
   )
 }
@@ -561,7 +562,7 @@ reliability_badge <- function(species_code) {
 # away from the legend. Does nothing when there is no species code.
 add_reliability_badge <- function(map, species_code) {
   if (is.null(species_code) || length(species_code) != 1) return(map)
-  badge <- reliability_badge(species_code)
+  badge <- reliability_badge(species_code, warn = TRUE)
   if (!nzchar(badge)) return(map)
   leaflet::addControl(
     map,
@@ -600,7 +601,10 @@ model_reliability_note <- function(species_code) {
     row$reliability,
     Higher = "This is the best-performing model; the maps are still exploratory.",
     Moderate = "Use the maps to compare places.",
-    Lower = "Treat the maps as exploratory; the model predicts less well in new regions."
+    Lower = paste(
+      "Treat the maps as exploratory: the model predicts less well in new",
+      "regions, so compare places with caution."
+    )
   )
 
   tags$p(
@@ -1185,6 +1189,40 @@ scenario_raster_stack <- function(
   )
 }
 
+# Cell values and the fraction of each cell covered by a polygon. Exact
+# extraction is slow for country-sized polygons, so large polygons use a
+# coverage raster, which gives the same cell weights much faster. The result has
+# the same columns as terra::extract(weights = TRUE, cells = TRUE).
+large_polygon_cell_threshold <- 4000L
+
+extract_cell_weights <- function(raster, polygon_vect, exact = TRUE) {
+  extent_cells <- terra::ext(polygon_vect) |>
+    (\(e) (e$xmax - e$xmin) / terra::res(raster)[1] *
+      (e$ymax - e$ymin) / terra::res(raster)[2])()
+
+  if (!isTRUE(exact) || extent_cells < large_polygon_cell_threshold) {
+    return(terra::extract(
+      raster,
+      polygon_vect,
+      weights = TRUE,
+      exact = exact,
+      cells = TRUE
+    ))
+  }
+
+  coverage <- terra::rasterize(polygon_vect, raster[[1]], cover = TRUE)
+  coverage_values <- terra::values(coverage, mat = FALSE)
+  cell_numbers <- which(is.finite(coverage_values) & coverage_values > 0)
+
+  values <- terra::extract(raster, cell_numbers)
+  data.frame(
+    ID = 1L,
+    values,
+    cell = cell_numbers,
+    weight = coverage_values[cell_numbers]
+  )
+}
+
 extract_prepared_scenario_stats <- function(
   baseline_raster_path,
   absolute_change_raster_path,
@@ -1196,12 +1234,10 @@ extract_prepared_scenario_stats <- function(
     absolute_change_raster_path
   )
 
-  extracted <- terra::extract(
+  extracted <- extract_cell_weights(
     raster_stack$raster,
     polygon_3857_vect,
-    weights = TRUE,
-    exact = exact,
-    cells = TRUE
+    exact = exact
   )
 
   baseline_values <- as.numeric(extracted$baseline_abundance)
@@ -1256,12 +1292,10 @@ extract_wader_class_summary <- function(polygon_4326) {
       sf::st_transform(sf::st_make_valid(polygon_4326), terra::crs(raster_stack))
     )
   )
-  extracted <- terra::extract(
+  extracted <- extract_cell_weights(
     c(raster_stack, cell_area),
     polygon_vect,
-    weights = TRUE,
-    exact = TRUE,
-    cells = TRUE
+    exact = TRUE
   )
 
   purrr::map_dfr(index_order, function(index_id) {
@@ -1501,7 +1535,10 @@ prepare_results_workbook <- function(results, wader_summary,
         "The predictions are relative abundance estimates from statistical ",
         "models. The reliability rating and climate novelty columns indicate ",
         "how far to trust them; uncertainty around individual predictions is ",
-        "not quantified."
+        "not quantified. The results are for strategic scenario testing and ",
+        "early-stage screening and are not indicators of where woodland should ",
+        "be planted or of woodland suitability. The bird data are from the ",
+        "Bird Atlas 2007-11."
       )
     )
   )

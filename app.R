@@ -45,6 +45,15 @@ results_table_button <- function(target_id) {
 limitations_paragraphs <- function() {
   tagList(
     tags$p(
+      "The tool is intended for strategic scenario testing and early-stage ",
+      "screening. The maps show modelled bird responses to hypothetical ",
+      "woodland scenarios and not where woodland should be planted or how ",
+      "suitable a site is, so decisions about woodland creation also need ",
+      "information on priority habitats, protected sites and species, soils and ",
+      "peat, cultural heritage, landscape sensitivity, water interests and land ",
+      "ownership."
+    ),
+    tags$p(
       "These predictions are estimates and are subject to uncertainty. This ",
       "uncertainty reflects limitations in the data and statistical models, as ",
       "well as factors affecting bird populations that are not included. The ",
@@ -70,6 +79,38 @@ limitations_paragraphs <- function() {
       "and rainfall that are not currently experienced in Britain. These are ",
       "extrapolations and may be less reliable. The climate novelty map on the ",
       "Uncertainty tab shows where this applies."
+    )
+  )
+}
+
+# Additional limitations shown on the About page only.
+about_limitations_paragraphs <- function() {
+  tagList(
+    limitations_paragraphs(),
+    tags$p(
+      "Gains for woodland birds do not necessarily mean gains for biodiversity ",
+      "as a whole, because woodland creation on open ground can conflict with ",
+      "priority open habitats and the species they support, as the wader layers ",
+      "illustrate. The outputs should therefore not be read as biodiversity ",
+      "opportunity maps."
+    ),
+    tags$p(
+      "The structurally complex woodland scenario uses the ancient woodland ",
+      "variable as a modelling proxy and should be interpreted cautiously, ",
+      "because the relevant characteristics of ancient woodland may be difficult ",
+      "to recreate with management."
+    ),
+    tags$p(
+      "The scenarios represent broad woodland types and not specific designs. ",
+      "They do not consider tree species selection, native or non-native ",
+      "composition, provenance, site suitability or the future climatic ",
+      "suitability of the trees planted, all of which are likely to affect ",
+      "outcomes for woodland birds."
+    ),
+    tags$p(
+      "The bird data come from the Bird Atlas 2007–11 and are now more than ",
+      "fifteen years old, so current distributions may differ from those the ",
+      "models were fitted to."
     )
   )
 }
@@ -278,7 +319,11 @@ ui <- fluidPage(
                 "declining woodland bird index, the shrub-favouring bird index ",
                 "and the mature woodland bird index). Users can explore how ",
                 "these predicted responses vary among places, woodland types, ",
-                "stages of development and climate periods."
+                "stages of development and climate periods. The results are ",
+                "relevant to the preparation of Local Nature Recovery Strategies, ",
+                "Nature Recovery Network planning, regional woodland strategies, and ",
+                "the targeting of environmental land management and strategic ",
+                "woodland creation programmes."
               ),
               tags$p(
                 "Users can view maps and extract predictions for predefined areas ",
@@ -295,7 +340,7 @@ ui <- fluidPage(
               tags$div(
                 class = "prediction-caveat",
                 role = "note",
-                limitations_paragraphs()
+                about_limitations_paragraphs()
               )
             )
           )
@@ -482,8 +527,11 @@ ui <- fluidPage(
             ),
             tags$li(
               tags$strong(.noWS = "outside", "Structurally complex woodland: "),
-              "adds woodland with characteristics associated with ancient woodland. ",
-              "This represents possible longer-term benefits."
+              "adds woodland with an accompanying increase in the ancient woodland ",
+              "variable, which is used as a modelling proxy for structurally complex ",
+              "woodland. This represents possible longer-term benefits and should ",
+              "be interpreted cautiously, because the characteristics of ancient ",
+              "woodland may be difficult to recreate."
             )
           ),
           tags$p(
@@ -920,7 +968,9 @@ ui <- fluidPage(
             "This page is for people working at regional or strategic scales. It ",
             "provides results for predefined areas used in nature planning: Local ",
             "Nature Recovery Strategy areas in England, Area Statement areas in ",
-            "Wales and local authority areas in Scotland."
+            "Wales and local authority areas in Scotland, as well as England, ",
+            "Scotland and Wales as whole countries. Trees outside woodland ",
+            "results are available for England only."
           ),
           tags$p(
             "Select an area from the list or by clicking it on the map. Then choose ",
@@ -943,7 +993,7 @@ ui <- fluidPage(
               "strategic_area_area",
               "Area",
               choices = area_choices_named,
-              selected = as.character(area_choices_tbl$.lnrs_id[[1]])
+              selected = as.character(default_area_id)
             ),
             selectInput(
               "strategic_area_type",
@@ -1326,8 +1376,10 @@ ui <- fluidPage(
               ),
               tags$li(
                 tags$strong(.noWS = "outside", "A large-scale strategy could combine both. "),
-                "Low-canopy woodland may have less impact on breeding waders ",
-                "than mature woodland, so shrub-favouring birds and waders could ",
+                "Breeding waders tend to avoid woodland and scrub, and the evidence ",
+                "that low-canopy woodland affects them less than mature woodland ",
+                "is limited, so the contrast between east and west is a hypothesis ",
+                "to test locally: shrub-favouring birds and waders may be able to ",
                 "co-exist in the east, while mature woodland birds are favoured ",
                 "in the west. In the west, check the climate novelty map on the ",
                 "Uncertainty tab: about a third of Argyll and Bute has a ",
@@ -1369,7 +1421,7 @@ ui <- fluidPage(
 
 server <- function(input, output, session) {
 
-  selected_lnrs_id <- reactiveVal(as.integer(area_choices_tbl$.lnrs_id[[1]]))
+  selected_lnrs_id <- reactiveVal(as.integer(default_area_id))
   aoi_wader_class_summary <- reactiveVal(NULL)
   strategic_wader_class_summary <- reactiveVal(NULL)
   aoi_novelty_summary <- reactiveVal(NULL)
@@ -3142,7 +3194,20 @@ server <- function(input, output, session) {
     ) |>
       add_app_basemaps(default = "Satellite") |>
       addPolygons(
-        data = map_data,
+        data = map_data[map_data$.area_framework == "Country", ],
+        fill = FALSE,
+        color = area_framework_colour_lookup[["Country"]],
+        weight = 2.5,
+        opacity = 0.9,
+        dashArray = "8 6",
+        smoothFactor = 0.5,
+        group = "Strategic areas",
+        popup = ~.lnrs_click_popup,
+        label = ~paste0(.lnrs_name, " (whole country)"),
+        layerId = ~.lnrs_id
+      ) |>
+      addPolygons(
+        data = map_data[map_data$.area_framework != "Country", ],
         fillColor = ~area_framework_palette(.area_framework),
         fillOpacity = lnrs_fill_opacity,
         color = "#f2f6fa",
