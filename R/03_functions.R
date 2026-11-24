@@ -597,21 +597,11 @@ model_reliability_note <- function(species_code) {
   row <- model_cv_performance |> filter(species == species_code)
   if (nrow(row) != 1) return(NULL)
 
-  advice <- switch(
-    row$reliability,
-    Higher = "This is the best-performing model; the maps are still exploratory.",
-    Moderate = "Use the maps to compare places.",
-    Lower = paste(
-      "Treat the maps as exploratory: the model predicts less well in new",
-      "regions, so compare places with caution."
-    )
-  )
-
   tags$p(
     class = "form-text",
+    style = "font-size:0.95rem;",
     HTML(reliability_badge(species_code)),
-    " Based on testing the model on land it had not seen (see the ",
-    "Uncertainty tab). ", advice
+    " See the Uncertainty tab."
   )
 }
 
@@ -1210,17 +1200,92 @@ extract_cell_weights <- function(raster, polygon_vect, exact = TRUE) {
     ))
   }
 
-  coverage <- terra::rasterize(polygon_vect, raster[[1]], cover = TRUE)
-  coverage_values <- terra::values(coverage, mat = FALSE)
-  cell_numbers <- which(is.finite(coverage_values) & coverage_values > 0)
+  # Work through the polygon in horizontal strips: rasterising the whole
+  # country at once needs well over 1 GB, more than the hosted app can use.
+  template <- raster[[1]]
+  poly_ext <- terra::ext(polygon_vect)
+  res_y <- terra::res(template)[2]
+  strip_height <- res_y * 30
+  strip_edges <- seq(poly_ext$ymin, poly_ext$ymax, by = strip_height)
+  if (utils::tail(strip_edges, 1) < poly_ext$ymax) {
+    strip_edges <- c(strip_edges, poly_ext$ymax)
+  }
+
+  cell_numbers <- integer(0)
+  weights <- numeric(0)
+  for (i in seq_len(length(strip_edges) - 1L)) {
+    strip_ext <- terra::ext(
+      poly_ext$xmin, poly_ext$xmax, strip_edges[i], strip_edges[i + 1L]
+    )
+    strip_template <- tryCatch(
+      terra::crop(template, strip_ext, snap = "out"),
+      error = function(error) NULL
+    )
+    if (is.null(strip_template)) next
+    strip_polygon <- tryCatch(
+      terra::crop(polygon_vect, terra::ext(strip_template)),
+      error = function(error) NULL
+    )
+    if (is.null(strip_polygon) || nrow(strip_polygon) == 0) next
+
+    coverage <- terra::rasterize(strip_polygon, strip_template, cover = TRUE)
+    coverage_values <- terra::values(coverage, mat = FALSE)
+    keep <- which(is.finite(coverage_values) & coverage_values > 0)
+    if (length(keep) == 0) next
+
+    strip_cells <- terra::cellFromXY(
+      template,
+      terra::xyFromCell(strip_template, keep)
+    )
+    cell_numbers <- c(cell_numbers, strip_cells)
+    weights <- c(weights, coverage_values[keep])
+    rm(coverage, coverage_values)
+  }
+
+  # A cell on a strip boundary can appear twice; keep it once.
+  first <- !duplicated(cell_numbers)
+  cell_numbers <- cell_numbers[first]
+  weights <- weights[first]
 
   values <- terra::extract(raster, cell_numbers)
   data.frame(
     ID = 1L,
     values,
     cell = cell_numbers,
-    weight = coverage_values[cell_numbers]
+    weight = weights
   )
+}
+
+# Whole-country results (England, Scotland, Wales) are calculated once, offline
+# (app_update_scripts/precompute_country_results.R) and stored, because
+# calculating them live needs more memory than the hosted app has. The file is
+# a list with `scenario_stats`, `wader` and `novelty`; it is read once at start.
+country_precomputed <- local({
+  path <- file.path(project_dir, "data", "strategic", "country_precomputed.rds")
+  if (file.exists(path)) readRDS(path) else NULL
+})
+
+stats_columns <- c(
+  "baseline_n_cells", "baseline_weight_sum", "baseline_mean",
+  "baseline_weighted_sum", "n_intersecting_cells", "scenario_weight_sum",
+  "scenario_mean", "scenario_weighted_sum"
+)
+
+# Path relative to the project folder, so keys match on any machine.
+precomputed_path_key <- function(path) {
+  if (length(path) != 1 || is.na(path) || !nzchar(path)) return("none")
+  prefix <- paste0(gsub("\\\\", "/", project_dir), "/")
+  path <- gsub("\\\\", "/", path)
+  if (startsWith(path, prefix)) substring(path, nchar(prefix) + 1L) else path
+}
+
+# The id of a whole-country area, or NA for any other polygon.
+country_area_id <- function(polygon) {
+  if (!all(c(".lnrs_id", ".area_framework") %in% names(polygon))) return(NA)
+  if (nrow(polygon) != 1) return(NA)
+  data <- as.data.frame(polygon)
+  if (!identical(as.character(data$.area_framework[[1]]), "Country")) return(NA)
+  as.integer(data$.lnrs_id[[1]])
 }
 
 extract_prepared_scenario_stats <- function(
@@ -1229,6 +1294,17 @@ extract_prepared_scenario_stats <- function(
   polygon_3857_vect,
   exact = TRUE
 ) {
+  country_id <- country_area_id(polygon_3857_vect)
+  if (!is.na(country_id) && !is.null(country_precomputed$scenario_stats)) {
+    stored <- country_precomputed$scenario_stats
+    hit <- stored$area_id == country_id &
+      stored$baseline_key == precomputed_path_key(baseline_raster_path) &
+      stored$change_key == precomputed_path_key(absolute_change_raster_path)
+    if (any(hit)) {
+      return(tibble::as_tibble(stored[which(hit)[1], stats_columns]))
+    }
+  }
+
   raster_stack <- scenario_raster_stack(
     baseline_raster_path,
     absolute_change_raster_path
@@ -1265,6 +1341,11 @@ extract_prepared_scenario_stats <- function(
 }
 
 extract_wader_class_summary <- function(polygon_4326) {
+  country_id <- country_area_id(polygon_4326)
+  if (!is.na(country_id) && !is.null(country_precomputed$wader[[as.character(country_id)]])) {
+    return(country_precomputed$wader[[as.character(country_id)]])
+  }
+
   index_order <- c(
     "curlew_index",
     "farmland_wader_index",
@@ -1439,6 +1520,11 @@ append_wader_class_download_columns <- function(results, summary_data) {
 # Share of an area's tetrads (tetrad centres inside the area) whose projected
 # 2061-2080 climate has no analogue, or fewer than 10, in 2021-2040.
 extract_climate_novelty_summary <- function(polygon) {
+  country_id <- country_area_id(polygon)
+  if (!is.na(country_id) && !is.null(country_precomputed$novelty[[as.character(country_id)]])) {
+    return(country_precomputed$novelty[[as.character(country_id)]])
+  }
+
   polygon_27700 <- sf::st_make_valid(sf::st_transform(polygon, 27700))
   inside <- lengths(sf::st_intersects(climate_novelty_points, polygon_27700)) > 0
   counts <- climate_novelty_points$analogue_tetrads[inside]
