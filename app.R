@@ -1912,8 +1912,14 @@ server <- function(input, output, session) {
       ) |>
       addLegend(
         position = "bottomright",
-        pal = lyr$palette,
+        pal = legend_pal_high_first(
+          lyr$palette,
+          c(-lyr$display_limit, lyr$display_limit)
+        ),
         values = c(-lyr$display_limit, lyr$display_limit),
+        labFormat = legend_labels_high_first(
+          c(-lyr$display_limit, lyr$display_limit)
+        ),
         title = absolute_change_legend_title(lyr$summary$species_name[[1]]),
         opacity = 0.65
       ) |>
@@ -1989,8 +1995,14 @@ server <- function(input, output, session) {
       ) |>
       addLegend(
         position = "bottomright",
-        pal = lyr$palette,
+        pal = legend_pal_high_first(
+          lyr$palette,
+          c(-lyr$display_limit, lyr$display_limit)
+        ),
         values = c(-lyr$display_limit, lyr$display_limit),
+        labFormat = legend_labels_high_first(
+          c(-lyr$display_limit, lyr$display_limit)
+        ),
         title = legend_title,
         opacity = input$management_opacity
       ) |>
@@ -3026,8 +3038,14 @@ server <- function(input, output, session) {
       ) |>
       addLegend(
         position = "bottomright",
-        pal = lyr$palette,
+        pal = legend_pal_high_first(
+          lyr$palette,
+          c(-lyr$display_limit, lyr$display_limit)
+        ),
         values = c(-lyr$display_limit, lyr$display_limit),
+        labFormat = legend_labels_high_first(
+          c(-lyr$display_limit, lyr$display_limit)
+        ),
         title = htmltools::htmlEscape(
           absolute_change_legend_title(lyr$summary$species_name[[1]])
         ),
@@ -3087,8 +3105,14 @@ server <- function(input, output, session) {
       ) |>
       addLegend(
         position = "bottomright",
-        pal = lyr$palette,
+        pal = legend_pal_high_first(
+          lyr$palette,
+          c(-lyr$display_limit, lyr$display_limit)
+        ),
         values = c(-lyr$display_limit, lyr$display_limit),
+        labFormat = legend_labels_high_first(
+          c(-lyr$display_limit, lyr$display_limit)
+        ),
         title = htmltools::htmlEscape(
           absolute_change_legend_title(lyr$summary$species_name[[1]])
         ),

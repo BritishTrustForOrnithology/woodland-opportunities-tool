@@ -762,18 +762,33 @@ make_climate_baseline_layer <- function(species_code, map_type) {
   )
 }
 
+# Map legends list the highest value at the top. leaflet draws a numeric legend
+# from the lowest value down, so the palette and the labels are mirrored about
+# the middle of the value range for the legend only (the map is unchanged).
+legend_pal_high_first <- function(pal, values) {
+  total <- sum(range(values, na.rm = TRUE))
+  flipped <- function(x) pal(total - x)
+  attributes(flipped) <- attributes(pal)
+  flipped
+}
+
+legend_labels_high_first <- function(values) {
+  total <- sum(range(values, na.rm = TRUE))
+  leaflet::labelFormat(transform = function(x) total - x)
+}
+
 add_climate_baseline_legend <- function(map, layer, opacity) {
   if (identical(layer$legend_mode, "wader_index")) {
     return(
       map |>
         addLegend(
           position = "bottomright",
-          colors = wader_comparison_colours,
-          labels = paste(
+          colors = rev(wader_comparison_colours),
+          labels = rev(paste(
             wader_class_values,
             wader_class_labels,
             sep = " — "
-          ),
+          )),
           title = layer$legend_title,
           opacity = opacity
         )
@@ -798,7 +813,7 @@ add_climate_baseline_legend <- function(map, layer, opacity) {
       map |>
         addLegend(
           position = "bottomright",
-          colors = c(
+          colors = rev(c(
             "#f7f7f7",
             "#fddbc7",
             "#f4a582",
@@ -806,8 +821,8 @@ add_climate_baseline_legend <- function(map, layer, opacity) {
             "#d6604d",
             "#b2182b",
             "#7f0000"
-          ),
-          labels = c("Low", "", "", "", "", "", "High"),
+          )),
+          labels = c("High", "", "", "", "", "", "Low"),
           title = layer$legend_title,
           opacity = opacity
         )
@@ -817,8 +832,9 @@ add_climate_baseline_legend <- function(map, layer, opacity) {
   map |>
     addLegend(
       position = "bottomright",
-      pal = layer$palette,
+      pal = legend_pal_high_first(layer$palette, layer$legend_values),
       values = layer$legend_values,
+      labFormat = legend_labels_high_first(layer$legend_values),
       title = layer$legend_title,
       opacity = opacity
     )
@@ -1471,15 +1487,22 @@ wader_class_summary_plot <- function(summary_data) {
       fill = class_label
     )
   ) +
-    geom_col(width = 0.68) +
+    geom_col(width = 0.68, colour = "grey45", linewidth = 0.25) +
+    # coord_cartesian, not scale limits: the class percentages can sum to a
+    # hair over 100, and scale limits would then drop the whole bar.
     scale_x_continuous(
-      limits = c(0, 100),
       breaks = seq(0, 100, by = 20),
       labels = function(x) paste0(x, "%"),
       expand = expansion(mult = c(0, 0))
     ) +
+    coord_cartesian(xlim = c(0, 100)) +
     scale_fill_manual(
-      values = setNames(wader_comparison_colours, wader_class_labels),
+      # The map shows "Very low" as white so it fades into the basemap; in a bar
+      # chart that class needs a visible fill.
+      values = setNames(
+        c("#d9d9d9", wader_comparison_colours[-1]),
+        wader_class_labels
+      ),
       drop = FALSE
     ) +
     labs(
@@ -1490,7 +1513,8 @@ wader_class_summary_plot <- function(summary_data) {
     theme_minimal(base_size = 12) +
     theme(
       panel.grid.major.y = element_blank(),
-      legend.position = "bottom"
+      legend.position = "bottom",
+      plot.margin = margin(5.5, 18, 5.5, 5.5)
     )
 }
 
