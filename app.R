@@ -330,9 +330,12 @@ ui <- fluidPage(
                 "or areas they draw themselves. Results should be considered ",
                 "alongside local ecological knowledge and information about ",
                 "protected habitats, peat, soils, land ownership and other ",
-                "environmental and social constraints. Eligible planting areas are ",
-                "the same across all scenarios, and the rules for each scenario ",
-                "are described in the relevant section of the tool."
+                "environmental and social constraints. Predictions are model ",
+                "outputs and should be interpreted alongside each map's model ",
+                "reliability rating and the climate novelty information on the ",
+                "Uncertainty tab. Eligible planting areas are the same across all ",
+                "scenarios, and the rules for each scenario are described in the ",
+                "relevant section of the tool."
               )
             ),
             accordion_panel(
