@@ -6,35 +6,16 @@
 # 6. UI
 # ----------------------------
 
-results_jump_bar <- function(target_id, heading, detail) {
-  tags$a(.noWS = "outside",
-    href = paste0("#", target_id),
-    class = "results-jump-bar",
-    onclick = paste0(
-      "var target=document.getElementById('", target_id, "');",
-      "if(target){target.scrollIntoView({behavior:'smooth',block:'start'});",
-      "target.querySelectorAll('.accordion-button.collapsed').forEach(",
-      "function(button){button.click();});}",
-      "return false;"
-    ),
-    tags$span(
-      class = "results-jump-copy",
-      tags$strong(.noWS = "outside", heading),
-      tags$span(detail)
-    ),
-    tags$span(class = "results-jump-arrow", HTML("&darr;"))
-  )
-}
-
 results_table_button <- function(target_id) {
   tags$a(.noWS = "outside",
     href = paste0("#", target_id),
     class = "btn btn-secondary w-100 results-table-button",
     onclick = paste0(
       "var target=document.getElementById('", target_id, "');",
-      "if(target){target.scrollIntoView({behavior:'smooth',block:'start'});",
-      "target.querySelectorAll('.accordion-button.collapsed').forEach(",
-      "function(button){button.click();});}",
+      "if(target){target.querySelectorAll('.accordion-button.collapsed')",
+      ".forEach(function(button){button.click();});",
+      "window.setTimeout(function(){",
+      "target.scrollIntoView({behavior:'smooth',block:'start'});},400);}",
       "return false;"
     ),
     tags$span("See results table"),
@@ -472,6 +453,7 @@ ui <- fluidPage(
                 "Show map",
                 class = "btn-primary w-100"
               ),
+              results_table_button("climate_results_section"),
               uiOutput("climate_reliability_note")
             )
           ),
@@ -482,15 +464,10 @@ ui <- fluidPage(
           class = "scenario-layout",
           col_widths = c(3, 9)
         ),
-        results_jump_bar(
-          "climate_results_section",
-          "Results available below",
-          "View the summary for the selected species."
-        ),
         tags$div(
           id = "climate_results_section",
           accordion(
-            open = FALSE,
+            open = TRUE,
             accordion_panel(
               "Results",
               tableOutput("climate_comparison_summary_table")
@@ -575,13 +552,6 @@ ui <- fluidPage(
               choices = management_map_scenario_choices_named,
               selected = "broadleaved_expansion"
             ),
-            actionButton(
-              "run_management_scenario",
-              "Show scenario",
-              class = "btn-primary w-100"
-            ),
-            results_table_button("management_results_section"),
-            uiOutput("management_reliability_note"),
             sliderInput(
               "management_opacity",
               "Layer opacity",
@@ -589,7 +559,14 @@ ui <- fluidPage(
               max = 1,
               value = 0.65,
               step = 0.05
-            )
+            ),
+            actionButton(
+              "run_management_scenario",
+              "Show scenario",
+              class = "btn-primary w-100"
+            ),
+            results_table_button("management_results_section"),
+            uiOutput("management_reliability_note")
             )
           ),
           card(
@@ -605,7 +582,7 @@ ui <- fluidPage(
         tags$div(
           id = "management_results_section",
           accordion(
-            open = FALSE,
+            open = TRUE,
             accordion_panel(
               "Results table",
               tableOutput("management_summary_table")
@@ -669,13 +646,6 @@ ui <- fluidPage(
               choices = tow_map_intervention_choices_named,
               selected = "uniform_plus_5pct"
             ),
-            actionButton(
-              "run_tow_scenario",
-              "Show scenario",
-              class = "btn-primary w-100"
-            ),
-            results_table_button("tow_results_section"),
-            uiOutput("tow_reliability_note"),
             sliderInput(
               "tow_opacity",
               "Layer opacity",
@@ -683,7 +653,14 @@ ui <- fluidPage(
               max = 1,
               value = 0.65,
               step = 0.05
-            )
+            ),
+            actionButton(
+              "run_tow_scenario",
+              "Show scenario",
+              class = "btn-primary w-100"
+            ),
+            results_table_button("tow_results_section"),
+            uiOutput("tow_reliability_note")
             )
           ),
           card(
@@ -696,7 +673,7 @@ ui <- fluidPage(
         tags$div(
           id = "tow_results_section",
           accordion(
-            open = FALSE,
+            open = TRUE,
             accordion_panel(
               "Results table",
               tableOutput("tow_summary_table")
@@ -838,19 +815,6 @@ ui <- fluidPage(
           ),
           limitations_content = custom_area_limitations_paragraphs()
         ),
-        card(
-          class = "mb-3 saved-areas-card",
-          card_header("Saved areas"),
-          card_body(
-            uiOutput("aoi_status"),
-            uiOutput("aoi_download_ui"),
-            fileInput(
-              "upload_areas",
-              "Load areas saved earlier (.geojson)",
-              accept = c(".geojson", ".json")
-            )
-          )
-        ),
         layout_columns(
           card(
             class = "scenario-builder-card",
@@ -938,6 +902,7 @@ ui <- fluidPage(
                 "this.setAttribute('aria-busy','true');"
               )
             ),
+            results_table_button("aoi_results_section"),
             actionButton(
               "request_download_aoi_results",
               "Download results",
@@ -952,10 +917,18 @@ ui <- fluidPage(
           class = "scenario-layout",
           col_widths = c(3, 9)
         ),
-        results_jump_bar(
-          "aoi_results_section",
-          "Results for your saved areas appear below",
-          "Generate predictions, then view or download the results table."
+        card(
+          class = "mt-3 saved-areas-card",
+          card_header("Saved areas"),
+          card_body(
+            uiOutput("aoi_status"),
+            uiOutput("aoi_download_ui"),
+            fileInput(
+              "upload_areas",
+              "Load areas saved earlier (.geojson)",
+              accept = c(".geojson", ".json")
+            )
+          )
         ),
         tags$div(
           id = "aoi_results_section",
@@ -973,7 +946,6 @@ ui <- fluidPage(
                 "Percentage of the mapped area within each wader class, shown ",
                 "separately for every saved area."
               ),
-              plotOutput("aoi_wader_class_plot", height = 310),
               tableOutput("aoi_wader_class_table")
             )
           )
@@ -1078,7 +1050,8 @@ ui <- fluidPage(
                 "this.disabled=true;",
                 "this.setAttribute('aria-busy','true');"
               )
-            )
+            ),
+            results_table_button("strategic_results_section")
             )
           ),
           card(
@@ -1087,11 +1060,6 @@ ui <- fluidPage(
           ),
           class = "scenario-layout",
           col_widths = c(3, 9)
-        ),
-        results_jump_bar(
-          "strategic_results_section",
-          "Results and downloads available below",
-          "Generate predictions, then view the bird results and wader-class summary."
         ),
         tags$div(
           id = "strategic_results_section",
@@ -1114,7 +1082,6 @@ ui <- fluidPage(
                 "Percentage of the mapped area within the selected strategic nature ",
                 "area in each wader class."
               ),
-              plotOutput("strategic_wader_class_plot", height = 310),
               tableOutput("strategic_wader_class_table")
             )
           )
@@ -3084,12 +3051,6 @@ server <- function(input, output, session) {
   width = "100%"
   )
 
-  output$aoi_wader_class_plot <- renderPlot({
-    summary_data <- aoi_wader_class_summary()
-    req(summary_data)
-    wader_class_summary_plot(summary_data)
-  })
-
   observeEvent(input$request_download_aoi_results, {
     if (is.null(aoi_results_numeric()) || is.null(aoi_wader_class_summary())) {
       showNotification(
@@ -3176,8 +3137,8 @@ server <- function(input, output, session) {
           labFormat = legend_labels_high_first(
             c(-lyr$display_limit, lyr$display_limit)
           ),
-          title = htmltools::htmlEscape(
-            absolute_change_legend_title(lyr$summary$species_name[[1]])
+          title = absolute_change_legend_title(
+            htmltools::htmlEscape(lyr$summary$species_name[[1]])
           ),
           opacity = 0.65
         ) |>
@@ -3244,9 +3205,9 @@ server <- function(input, output, session) {
         labFormat = legend_labels_high_first(
           c(-lyr$display_limit, lyr$display_limit)
         ),
-        title = htmltools::htmlEscape(
-          absolute_change_legend_title(lyr$summary$species_name[[1]])
-        ),
+        title = absolute_change_legend_title(
+            htmltools::htmlEscape(lyr$summary$species_name[[1]])
+          ),
         opacity = input$tow_opacity
       ) |>
       add_reliability_badge(input$tow_species) |>
@@ -3961,12 +3922,6 @@ server <- function(input, output, session) {
   spacing = "s",
   width = "100%"
   )
-
-  output$strategic_wader_class_plot <- renderPlot({
-    summary_data <- strategic_wader_class_summary()
-    req(summary_data)
-    wader_class_summary_plot(summary_data)
-  })
 
   observeEvent(input$request_download_lnrs_summary, {
     if (

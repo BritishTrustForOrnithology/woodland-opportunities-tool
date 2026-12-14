@@ -618,6 +618,23 @@ nav_order_script <- tags$script(HTML("
     focusNameInput(0);
   });
 
+  // Selectize marks its inputs autocomplete='new-password', which makes
+  // password managers offer to fill them (rstudio/shiny issue 4086).
+  function stopPasswordManagers() {
+    document.querySelectorAll(
+      '.selectize-input input:not([data-lpignore]), #aoi_name:not([data-lpignore])'
+    ).forEach(function(input) {
+      input.setAttribute('autocomplete', 'off');
+      input.setAttribute('data-lpignore', 'true');
+      input.setAttribute('data-1p-ignore', '');
+      input.setAttribute('data-bwignore', 'true');
+      input.setAttribute('data-form-type', 'other');
+    });
+  }
+  new MutationObserver(stopPasswordManagers).observe(
+    document.documentElement, {childList: true, subtree: true}
+  );
+
   Shiny.addCustomMessageHandler(
     'scroll_to_results',
     function(message) {

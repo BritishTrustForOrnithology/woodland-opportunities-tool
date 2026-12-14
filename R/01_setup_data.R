@@ -162,7 +162,9 @@ species_name_lookup[c("COMPOSITE", "SHRUB_INDEX", "MATURE_INDEX")] <- c(
 )
 
 absolute_change_legend_title <- function(species_name) {
-  paste0(species_name, ": change relative to typical high abundance (%)")
+  wrap_legend_title(
+    paste0(species_name, ": change relative to typical high abundance (%)")
+  )
 }
 
 # Preserve the fixed numeric scale while making small and moderate changes
@@ -298,7 +300,7 @@ if (length(missing_wader_comparison_rasters) > 0) {
 }
 
 wader_comparison_colours <- c(
-  "#ffffff", "#d0d1e6", "#a6bddb", "#3690c0", "#023858"
+  "#ffffff", "#fee391", "#fe9929", "#cc4c02", "#662506"
 )
 
 wader_class_values <- 1:5

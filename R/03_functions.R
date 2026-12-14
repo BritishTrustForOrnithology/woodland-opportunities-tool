@@ -688,19 +688,19 @@ make_climate_baseline_layer <- function(species_code, map_type) {
     base_abundance_palette <- leaflet::colorNumeric(
       palette = c(
         "#f7f7f7",
-        "#fddbc7",
-        "#f4a582",
-        "#ef8a62",
-        "#d6604d",
-        "#b2182b",
-        "#7f0000"
+        "#dadaeb",
+        "#bcbddc",
+        "#9e9ac8",
+        "#807dba",
+        "#6a51a3",
+        "#3f007d"
       ),
       domain = c(0, abundance_limit),
       na.color = "transparent"
     )
 
     # Predictions above the species-specific robust display limit are valid,
-    # high-abundance values. Clamp their map colour to the darkest red rather
+    # high-abundance values. Clamp their map colour to the darkest shade rather
     # than allowing the palette function to return transparent cells.
     abundance_palette <- function(values) {
       base_abundance_palette(
@@ -777,6 +777,14 @@ legend_labels_high_first <- function(values) {
   leaflet::labelFormat(transform = function(x) total - x)
 }
 
+# Break a long legend title so that the legend takes up less of the map.
+# Leaflet renders the title as HTML.
+wrap_legend_title <- function(title) {
+  if (grepl("<br", title, fixed = TRUE)) return(title)
+  width <- max(24, ceiling(nchar(title) / 2) + 3)
+  paste(strwrap(title, width = width), collapse = "<br>")
+}
+
 add_climate_baseline_legend <- function(map, layer, opacity) {
   if (identical(layer$legend_mode, "wader_index")) {
     return(
@@ -789,7 +797,7 @@ add_climate_baseline_legend <- function(map, layer, opacity) {
             wader_class_labels,
             sep = " — "
           )),
-          title = layer$legend_title,
+          title = wrap_legend_title(layer$legend_title),
           opacity = opacity
         )
     )
@@ -802,7 +810,7 @@ add_climate_baseline_legend <- function(map, layer, opacity) {
           position = "bottomright",
           colors = climate_novelty_colours,
           labels = climate_novelty_labels,
-          title = layer$legend_title,
+          title = wrap_legend_title(layer$legend_title),
           opacity = opacity
         )
     )
@@ -815,15 +823,15 @@ add_climate_baseline_legend <- function(map, layer, opacity) {
           position = "bottomright",
           colors = rev(c(
             "#f7f7f7",
-            "#fddbc7",
-            "#f4a582",
-            "#ef8a62",
-            "#d6604d",
-            "#b2182b",
-            "#7f0000"
+            "#dadaeb",
+            "#bcbddc",
+            "#9e9ac8",
+            "#807dba",
+            "#6a51a3",
+            "#3f007d"
           )),
           labels = c("High", "", "", "", "", "", "Low"),
-          title = layer$legend_title,
+          title = wrap_legend_title(layer$legend_title),
           opacity = opacity
         )
     )
@@ -835,7 +843,7 @@ add_climate_baseline_legend <- function(map, layer, opacity) {
       pal = legend_pal_high_first(layer$palette, layer$legend_values),
       values = layer$legend_values,
       labFormat = legend_labels_high_first(layer$legend_values),
-      title = layer$legend_title,
+      title = wrap_legend_title(layer$legend_title),
       opacity = opacity
     )
 }
@@ -863,8 +871,8 @@ make_woodland_index_layer <- function(index_id, scenario_id) {
   if (identical(row$map_kind[[1]], "baseline_abundance")) {
     base_palette <- leaflet::colorNumeric(
       palette = c(
-        "#f7f7f7", "#fddbc7", "#f4a582", "#ef8a62",
-        "#d6604d", "#b2182b", "#7f0000"
+        "#f7f7f7", "#dadaeb", "#bcbddc", "#9e9ac8",
+        "#807dba", "#6a51a3", "#3f007d"
       ),
       domain = limits,
       na.color = "transparent"
@@ -1447,8 +1455,11 @@ extract_wader_class_summary <- function(polygon_4326) {
   })
 }
 
+# The on-screen table shows the Curlew and farmland wader indices only;
+# downloads keep every index.
 wader_class_summary_table <- function(summary_data) {
   table_data <- summary_data |>
+    filter(index_id %in% c("curlew_index", "farmland_wader_index")) |>
     mutate(
       class_label = factor(class_label, levels = wader_class_labels),
       percentage_of_mapped_area = round(percentage_of_mapped_area, 1)
@@ -1466,56 +1477,6 @@ wader_class_summary_table <- function(summary_data) {
       values_from = percentage_of_mapped_area
     ) |>
     rename(Area = area_name, `Wader index` = index_label)
-}
-
-wader_class_summary_plot <- function(summary_data) {
-  plot_data <- summary_data |>
-    mutate(
-      display_index = paste(area_name, index_label, sep = " — "),
-      display_index = factor(
-        display_index,
-        levels = rev(unique(display_index))
-      ),
-      class_label = factor(class_label, levels = wader_class_labels)
-    )
-
-  ggplot(
-    plot_data,
-    aes(
-      x = percentage_of_mapped_area,
-      y = display_index,
-      fill = class_label
-    )
-  ) +
-    geom_col(width = 0.68, colour = "grey45", linewidth = 0.25) +
-    # coord_cartesian, not scale limits: the class percentages can sum to a
-    # hair over 100, and scale limits would then drop the whole bar.
-    scale_x_continuous(
-      breaks = seq(0, 100, by = 20),
-      labels = function(x) paste0(x, "%"),
-      expand = expansion(mult = c(0, 0))
-    ) +
-    coord_cartesian(xlim = c(0, 100)) +
-    scale_fill_manual(
-      # The map shows "Very low" as white so it fades into the basemap; in a bar
-      # chart that class needs a visible fill.
-      values = setNames(
-        c("#d9d9d9", wader_comparison_colours[-1]),
-        wader_class_labels
-      ),
-      drop = FALSE
-    ) +
-    labs(
-      x = "Percentage of mapped area",
-      y = NULL,
-      fill = "Wader class"
-    ) +
-    theme_minimal(base_size = 12) +
-    theme(
-      panel.grid.major.y = element_blank(),
-      legend.position = "bottom",
-      plot.margin = margin(5.5, 18, 5.5, 5.5)
-    )
 }
 
 append_wader_class_download_columns <- function(results, summary_data) {
