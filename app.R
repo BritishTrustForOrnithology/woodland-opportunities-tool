@@ -402,9 +402,9 @@ ui <- fluidPage(
           tags$p(
             tags$strong(.noWS = "outside", "Code and data: "),
             tags$a(.noWS = "outside",
-              href = "https://github.com/BritishTrustForOrnithology/woodland-opportunities",
+              href = "https://github.com/BritishTrustForOrnithology/woodland-opportunities-tool",
               target = "_blank", rel = "noopener",
-              "github.com/BritishTrustForOrnithology/woodland-opportunities"
+              "github.com/BritishTrustForOrnithology/woodland-opportunities-tool"
             )
           )
         )
