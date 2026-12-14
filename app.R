@@ -2538,9 +2538,11 @@ server <- function(input, output, session) {
   })
 
   output$aoi_results_heading <- renderText({
-    n_areas <- length(saved_aoi_areas())
+    areas <- saved_aoi_areas()
+    n_areas <- length(areas)
     if (n_areas == 0) return("Predictions for saved areas")
-    paste0("Predictions for ", n_areas, " saved area", if (n_areas == 1) "" else "s")
+    if (n_areas == 1) return(paste0("Predictions for ", areas[[1]]$name))
+    paste0("Predictions for ", n_areas, " saved areas")
   })
 
   observeEvent(input$calculate_aoi, {
