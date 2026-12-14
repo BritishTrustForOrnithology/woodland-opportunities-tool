@@ -196,13 +196,25 @@ wader_index_explanation <- function() {
   )
 }
 
+change_map_scale_text <- paste0(
+  "Change is shown as a percentage of a typical high abundance for the ",
+  "species or index, so +20% means the predicted increase equals 20% of the ",
+  "abundance of a typically abundant tetrad (2 × 2 km). All relative change ",
+  "maps use the same scale, from −50% to +50%."
+)
+
+# Scenario tabs: change from the baseline within one climate period.
 change_map_text <- paste0(
-  "Change maps show the predicted change from the baseline for the same ",
-  "climate period: red is an increase and blue a decrease. Change is shown ",
-  "as a percentage of a typical high abundance for the species or index, so ",
-  "+20% means the predicted increase equals 20% of the abundance of a ",
-  "typically abundant tetrad (2 × 2 km). All change maps use the same scale, from −50% ",
-  "to +50%."
+  "Relative change maps show the predicted change from the baseline for the ",
+  "same climate period: red is an increase and blue a decrease. ",
+  change_map_scale_text
+)
+
+# Climate baselines tab: change between the two climate periods.
+climate_change_map_text <- paste0(
+  "Relative change maps show the predicted change between 2021–2040 and ",
+  "2061–2080, with habitat unchanged: red is an increase and blue a ",
+  "decrease. ", change_map_scale_text
 )
 
 map_guidance_accordion <- function(
@@ -412,7 +424,7 @@ ui <- fluidPage(
           ),
           tags$p(
             "The two abundance maps use the same colour scale for the selected ",
-            "species or index. ", change_map_text
+            "species or index. ", climate_change_map_text
           ),
           tags$p(
             "Where future-climate predictions are less reliable is shown on the ",
