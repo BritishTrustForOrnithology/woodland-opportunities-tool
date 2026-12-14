@@ -246,8 +246,9 @@ app_css <- tags$head(
         margin-bottom: 0;
       }
 
+      /* Full width, so the bars line up with the sidebar and map below. */
       .map-guidance-accordion {
-        max-width: 1180px;
+        width: 100%;
         margin: 18px 0;
       }
 
@@ -257,6 +258,7 @@ app_css <- tags$head(
       }
 
       .map-guidance-accordion .prediction-caveat {
+        max-width: none;
         margin-bottom: 0;
       }
 

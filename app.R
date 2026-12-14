@@ -207,14 +207,18 @@ change_map_scale_text <- paste0(
 change_map_text <- paste0(
   "Relative change maps show the predicted change from the baseline for the ",
   "same climate period: red is an increase and blue a decrease. ",
-  change_map_scale_text
+  change_map_scale_text, " Results tables instead give the percentage ",
+  "change in average abundance from the baseline, so their values differ ",
+  "from the map values."
 )
 
 # Climate baselines tab: change between the two climate periods.
 climate_change_map_text <- paste0(
   "Relative change maps show the predicted change between 2021–2040 and ",
   "2061–2080, with habitat unchanged: red is an increase and blue a ",
-  "decrease. ", change_map_scale_text
+  "decrease. ", change_map_scale_text, " The results table instead gives ",
+  "the percentage change in average abundance between the two periods, so ",
+  "its value differs from the map values."
 )
 
 map_guidance_accordion <- function(
@@ -330,7 +334,8 @@ ui <- fluidPage(
                 "outputs and should be interpreted alongside each map's model ",
                 "reliability rating and the climate novelty information on the ",
                 "Uncertainty tab. Eligible planting areas are the same across all ",
-                "scenarios, and the rules for each scenario are described in the ",
+                "woodland expansion scenarios, while trees outside woodland ",
+                "scenarios apply to different areas. The rules are described in the ",
                 "relevant section of the tool."
               )
             ),
@@ -369,7 +374,7 @@ ui <- fluidPage(
             partner_logo(
               "Natural England",
               "https://www.gov.uk/government/organisations/natural-england",
-              "natural-england.png"
+              "natural-england.svg"
             )
           ),
           tags$p(
@@ -820,11 +825,21 @@ ui <- fluidPage(
             "Woodland bird results show the baseline abundance index and predicted ",
             "change across each area. Wader results show the percentage of mapped ",
             "land within each wader class. These are summaries for the whole ",
-            "area, so variation within it is averaged out."
+            "area, so variation within it is averaged out. Woodland bird change ",
+            "is the percentage change in the area's average abundance from the ",
+            "baseline, which differs from the values on the change maps, shown ",
+            "relative to a typical high abundance."
           ),
           tags$p(
-            "Saved areas and results are deleted when the app session ends."
+            "Wader tables show the Curlew and farmland wader indices. Downloads ",
+            "also include the all-wader index."
           ),
+          tags$p(
+            "Saved areas and results are cleared when the app session ends. To ",
+            "keep your areas, use 'Save areas to my computer', then load that ",
+            "file next time. Results need to be generated again."
+          ),
+          include_wader_indices = TRUE,
           limitations_content = custom_area_limitations_paragraphs()
         ),
         layout_columns(
@@ -984,8 +999,16 @@ ui <- fluidPage(
             "Woodland bird results show the baseline abundance index and predicted ",
             "change across the selected area. Wader results show the percentage of ",
             "mapped land within each wader class. These are summaries for the whole ",
-            "area, so variation within it is averaged out."
-          )
+            "area, so variation within it is averaged out. Woodland bird change ",
+            "is the percentage change in the area's average abundance from the ",
+            "baseline, which differs from the values on the change maps, shown ",
+            "relative to a typical high abundance."
+          ),
+          tags$p(
+            "Wader tables show the Curlew and farmland wader indices. Downloads ",
+            "also include the all-wader index."
+          ),
+          include_wader_indices = TRUE
         ),
         layout_columns(
           card(
@@ -1319,7 +1342,7 @@ ui <- fluidPage(
                   "On ", tags$strong(.noWS = "outside", "View scenarios"), " then ",
                   tags$strong(.noWS = "outside", "Woodland expansion"), ", map the ",
                   "Mature woodland bird index under ",
-                  tags$em(.noWS = "outside", "Structurally complex woodland"), "), then the ",
+                  tags$em(.noWS = "outside", "Structurally complex woodland"), ", then the ",
                   "Shrub-favouring bird index under ",
                   tags$em(.noWS = "outside", "Low-canopy woodland"),
                   ". Zoom to Scotland and compare ",
@@ -1336,7 +1359,7 @@ ui <- fluidPage(
                   "On ", tags$strong(.noWS = "outside", "Select an area"), " then ",
                   tags$strong(.noWS = "outside", "Strategic nature areas"), ", select ",
                   "Scottish local authorities of interest and generate ",
-                  "predictions. The wader-class chart shows the share of each ",
+                  "predictions. The wader-class table shows the share of each ",
                   "area in each class."
                 ),
                 tags$li(
@@ -1374,13 +1397,7 @@ ui <- fluidPage(
                 "east therefore need checking against wader maps."
               ),
               tags$li(
-                tags$strong(.noWS = "outside", "A large-scale strategy could combine both. "),
-                "Breeding waders tend to avoid woodland and scrub, and the evidence ",
-                "that low-canopy woodland affects them less than mature woodland ",
-                "is limited, so the contrast between east and west is a hypothesis ",
-                "to test locally: shrub-favouring birds and waders may be able to ",
-                "co-exist in the east, while mature woodland birds are favoured ",
-                "in the west. In the west, check the climate novelty map on the ",
+                "In the west, check the climate novelty map on the ",
                 "Uncertainty tab: about a third of Argyll and Bute has a ",
                 "2061–2080 climate with no current analogue, so predictions ",
                 "there are less reliable."
