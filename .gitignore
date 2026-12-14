@@ -11,3 +11,11 @@ rsconnect/
 # OS files
 .DS_Store
 Thumbs.db
+
+# Local-only files
+.Ruserdata
+Rplots.pdf
+CLAUDE.md
+.claude/
+desktop.ini
+~$*

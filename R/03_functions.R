@@ -1659,3 +1659,88 @@ prepare_results_workbook <- function(results, wader_summary,
     Notes = notes
   )
 }
+
+# Leaflet holds back the layers of a map drawn while its tab is hidden until it
+# is told the map has a size, and that signal can be missed, leaving the map
+# blank. Watch each map and send the signal once it is on screen.
+keep_view_when_hidden <- function(map) {
+  htmlwidgets::onRender(map, "
+    function(el, x) {
+      var map = this;
+      if (el.mapObserver) el.mapObserver.disconnect();
+      el.mapObserver = new ResizeObserver(function() {
+        if (el.offsetWidth <= 10 || el.offsetHeight <= 10) return;
+        map.invalidateSize({animate: false, pan: false});
+        if (map.leafletr && map.leafletr.pendingRenderData) {
+          var widget = HTMLWidgets.find('#' + el.id);
+          if (widget) widget.resize(el.offsetWidth, el.offsetHeight);
+        }
+      });
+      el.mapObserver.observe(el);
+    }
+  ")
+}
+
+# Drawing toolbar for user areas. Editing is off because a saved area is a
+# copy, so changing the drawn shape would not change it.
+add_aoi_draw_toolbar <- function(map) {
+  leaflet.extras::addDrawToolbar(
+    map,
+    targetGroup = "Drawn area",
+    polylineOptions = FALSE,
+    markerOptions = FALSE,
+    circleOptions = FALSE,
+    circleMarkerOptions = FALSE,
+    rectangleOptions = FALSE,
+    polygonOptions = leaflet.extras::drawPolygonOptions(
+      showArea = TRUE,
+      metric = TRUE
+    ),
+    editOptions = FALSE,
+    singleFeature = TRUE
+  )
+}
+
+# Trees outside woodland predictions cover England only.
+tow_available_for_area <- function(area_id) {
+  row <- lnrs_sf[lnrs_sf$.lnrs_id == as.integer(area_id), , drop = FALSE]
+  nrow(row) == 1 && (
+    row$.area_framework[[1]] == "England LNRS" ||
+      row$.lnrs_name[[1]] == "England"
+  )
+}
+
+# Polygons from a previously downloaded file of saved areas.
+read_saved_areas_file <- function(path, max_areas = 20) {
+  areas <- tryCatch(
+    sf::st_read(path, quiet = TRUE),
+    error = function(error) {
+      stop("The file could not be read. Use a .geojson file saved from here.")
+    }
+  )
+  is_polygon <- as.character(sf::st_geometry_type(areas)) %in%
+    c("POLYGON", "MULTIPOLYGON")
+  areas <- areas[is_polygon, ]
+
+  if (nrow(areas) == 0) stop("The file contains no areas.")
+  if (nrow(areas) > max_areas) {
+    stop("The file has more than ", max_areas, " areas.")
+  }
+  if (is.na(sf::st_crs(areas))) sf::st_crs(areas) <- 4326
+
+  names_in <- if ("name" %in% names(areas)) {
+    trimws(as.character(areas$name))
+  } else {
+    rep("", nrow(areas))
+  }
+  blank <- is.na(names_in) | names_in == ""
+  names_in[blank] <- paste("Area", which(blank))
+
+  lapply(seq_len(nrow(areas)), function(i) {
+    one <- sf::st_sf(geometry = sf::st_geometry(areas)[i])
+    list(
+      name = substr(names_in[[i]], 1, 80),
+      polygon = prepare_user_polygon(one)$polygon
+    )
+  })
+}

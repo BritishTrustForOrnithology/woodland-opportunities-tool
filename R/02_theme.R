@@ -19,6 +19,36 @@ app_theme <- bs_theme(
 
 app_css <- tags$head(
   tags$style(HTML("
+      /* Loading spinner shown until a map has been created. */
+      .leaflet.html-widget-output:not(.leaflet-container) {
+        position: relative;
+      }
+      .leaflet.html-widget-output:not(.leaflet-container)::before {
+        content: '';
+        position: absolute;
+        left: 50%;
+        top: 45%;
+        width: 44px;
+        height: 44px;
+        margin: -22px 0 0 -22px;
+        border: 5px solid #d9e2d3;
+        border-top-color: #3F7021;
+        border-radius: 50%;
+        animation: map-spin 0.9s linear infinite;
+      }
+      .leaflet.html-widget-output:not(.leaflet-container)::after {
+        content: 'Loading map\\2026';
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: calc(45% + 34px);
+        text-align: center;
+        color: #4a4a4a;
+      }
+      @keyframes map-spin {
+        to { transform: rotate(360deg); }
+      }
+
       :root {
         --bto-green: #3F7021;
         --bto-light-green: #ABC44B;
@@ -566,7 +596,7 @@ nav_order_script <- tags$script(HTML("
     }
   );
 
-  Shiny.addCustomMessageHandler('focus_aoi_name', function() {
+  Shiny.addCustomMessageHandler('focus_aoi_name', function(message) {
     function focusNameInput(attempt) {
       const input = document.getElementById('aoi_name');
       if (!input) {

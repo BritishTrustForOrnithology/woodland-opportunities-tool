@@ -130,7 +130,10 @@ wader_comparison_limitations_paragraphs <- function() {
     tags$p(
       "The wader maps show current modelled relative density. Both sets of maps are ",
       "estimates, and broad mapped patterns may conceal important local ",
-      "variation, such as areas of high wader density that are not shown."
+      "variation, such as areas of high wader density that are not shown. ",
+      "Small, low-density areas may also hold populations that are important ",
+      "for maintaining the range of a species, so a low class may not always ",
+      "be low importance for breeding waders."
     ),
     tags$p(
       "Other ecological constraints, such as protected habitats, other protected ",
@@ -369,7 +372,12 @@ ui <- fluidPage(
               "https://www.gov.uk/government/organisations/forestry-commission",
               "forestry-commission.jpg"
             ),
-            partner_logo("RSPB", "https://www.rspb.org.uk", "rspb.svg")
+            partner_logo("RSPB", "https://www.rspb.org.uk", "rspb.svg"),
+            partner_logo(
+              "Natural England",
+              "https://www.gov.uk/government/organisations/natural-england",
+              "natural-england.png"
+            )
           ),
           tags$p(
             "The project was funded by the ",
@@ -394,9 +402,9 @@ ui <- fluidPage(
           tags$p(
             tags$strong(.noWS = "outside", "Code and data: "),
             tags$a(.noWS = "outside",
-              href = "https://github.com/davidjarrett4/woodland-opportunities",
+              href = "https://github.com/BritishTrustForOrnithology/woodland-opportunities",
               target = "_blank", rel = "noopener",
-              "github.com/davidjarrett4/woodland-opportunities"
+              "github.com/BritishTrustForOrnithology/woodland-opportunities"
             )
           )
         )
@@ -833,7 +841,15 @@ ui <- fluidPage(
         card(
           class = "mb-3 saved-areas-card",
           card_header("Saved areas"),
-          card_body(uiOutput("aoi_status"))
+          card_body(
+            uiOutput("aoi_status"),
+            uiOutput("aoi_download_ui"),
+            fileInput(
+              "upload_areas",
+              "Load areas saved earlier (.geojson)",
+              accept = c(".geojson", ".json")
+            )
+          )
         ),
         layout_columns(
           card(
@@ -1007,6 +1023,7 @@ ui <- fluidPage(
               ),
               selected = "woodland"
             ),
+            uiOutput("strategic_tow_note"),
             conditionalPanel(
               condition = "input.strategic_area_type == 'woodland'",
               selectizeInput(
@@ -1436,34 +1453,36 @@ server <- function(input, output, session) {
   # ----------------------------
 
   output$uncertainty_novelty_map <- renderLeaflet({
-    layer <- make_climate_novelty_layer()
-    leaflet(
-      options = leafletOptions(
-        minZoom = 5,
-        maxZoom = 12,
-        zoomSnap = 1,
-        preferCanvas = TRUE,
-        maxBounds = list(
-          list(uk_bounds$ymin, uk_bounds$xmin),
-          list(uk_bounds$ymax, uk_bounds$xmax)
-        ),
-        maxBoundsViscosity = 1.0
-      )
-    ) |>
-      add_app_basemaps(default = "OpenStreetMap") |>
-      addRasterImage(
-        layer$raster,
-        colors = layer$palette,
-        opacity = 0.8,
-        project = FALSE,
-        group = "Climate novelty"
+    keep_view_when_hidden({
+      layer <- make_climate_novelty_layer()
+      leaflet(
+        options = leafletOptions(
+          minZoom = 5,
+          maxZoom = 12,
+          zoomSnap = 1,
+          preferCanvas = TRUE,
+          maxBounds = list(
+            list(uk_bounds$ymin, uk_bounds$xmin),
+            list(uk_bounds$ymax, uk_bounds$xmax)
+          ),
+          maxBoundsViscosity = 1.0
+        )
       ) |>
-      add_climate_baseline_legend(layer, opacity = 0.9) |>
-      addLayersControl(
-        baseGroups = app_basemap_groups,
-        overlayGroups = "Climate novelty",
-        options = layersControlOptions(collapsed = TRUE)
-      )
+        add_app_basemaps(default = "OpenStreetMap") |>
+        addRasterImage(
+          layer$raster,
+          colors = layer$palette,
+          opacity = 0.8,
+          project = FALSE,
+          group = "Climate novelty"
+        ) |>
+        add_climate_baseline_legend(layer, opacity = 0.9) |>
+        addLayersControl(
+          baseGroups = app_basemap_groups,
+          overlayGroups = "Climate novelty",
+          options = layersControlOptions(collapsed = TRUE)
+        )
+    })
   })
 
   output$uncertainty_diagnostics_table <- renderTable({
@@ -1529,6 +1548,8 @@ server <- function(input, output, session) {
         as.numeric(centre$lng),
         as.numeric(zoom)
       )))
+
+    comparison_map <- keep_view_when_hidden(comparison_map)
 
     if (has_saved_view) {
       return(
@@ -1714,11 +1735,31 @@ server <- function(input, output, session) {
   observeEvent(input$strategic_area_area, {
     req(input$strategic_area_area)
     area_id <- as.integer(input$strategic_area_area)
+    types <- c("Woodland expansion scenarios" = "woodland")
+    if (tow_available_for_area(area_id)) {
+      types <- c(types, "Trees outside woodland scenarios" = "tow")
+    }
+    current_type <- isolate(input$strategic_area_type)
+    updateSelectInput(
+      session,
+      "strategic_area_type",
+      choices = types,
+      selected = if (isTRUE(current_type %in% types)) current_type else "woodland"
+    )
     selected_lnrs_id(area_id)
     strategic_area_results_numeric(NULL)
     strategic_wader_class_summary(NULL)
     highlight_selected_strategic_area(area_id)
   }, ignoreInit = FALSE)
+
+  output$strategic_tow_note <- renderUI({
+    req(input$strategic_area_area)
+    if (tow_available_for_area(input$strategic_area_area)) return(NULL)
+    tags$p(
+      class = "form-text",
+      "Trees outside woodland scenarios are available for areas in England only."
+    )
+  })
 
   # ----------------------------
   # Woodland-scenario map
@@ -1737,53 +1778,55 @@ server <- function(input, output, session) {
   }
 
   output$climate_comparison_map <- renderLeaflet({
-    initial_species <- "BF"
-
-    lyr <- make_climate_baseline_layer(initial_species, "current")
-    store_climate_comparison_summary(lyr)
-
-    climate_map <- leaflet(
-      options = leafletOptions(
-        minZoom = 5,
-        maxZoom = 12,
-        zoomSnap = 1,
-        preferCanvas = TRUE,
-        maxBounds = list(
-          list(uk_bounds$ymin, uk_bounds$xmin),
-          list(uk_bounds$ymax, uk_bounds$xmax)
-        ),
-        maxBoundsViscosity = 1.0
-      )
-    ) |>
-      add_app_basemaps(default = "Satellite") |>
-      addRasterImage(
-        lyr$raster,
-        colors = lyr$palette,
-        layerId = "climate_comparison_raster",
-        opacity = 0.65,
-        project = FALSE,
-        group = "Prediction",
-        maxBytes = 30 * 1024 * 1024
-      )
-
-    climate_map <- add_climate_baseline_legend(
-      climate_map,
-      lyr,
-      0.65
-    )
-
-    climate_map |>
-      addLayersControl(
-        baseGroups = app_basemap_groups,
-        overlayGroups = "Prediction",
-        options = layersControlOptions(collapsed = FALSE)
+    keep_view_when_hidden({
+      initial_species <- "BF"
+  
+      lyr <- make_climate_baseline_layer(initial_species, "current")
+      store_climate_comparison_summary(lyr)
+  
+      climate_map <- leaflet(
+        options = leafletOptions(
+          minZoom = 5,
+          maxZoom = 12,
+          zoomSnap = 1,
+          preferCanvas = TRUE,
+          maxBounds = list(
+            list(uk_bounds$ymin, uk_bounds$xmin),
+            list(uk_bounds$ymax, uk_bounds$xmax)
+          ),
+          maxBoundsViscosity = 1.0
+        )
       ) |>
-      fitBounds(
-        lng1 = uk_bounds$xmin,
-        lat1 = uk_bounds$ymin,
-        lng2 = uk_bounds$xmax,
-        lat2 = uk_bounds$ymax
+        add_app_basemaps(default = "Satellite") |>
+        addRasterImage(
+          lyr$raster,
+          colors = lyr$palette,
+          layerId = "climate_comparison_raster",
+          opacity = 0.65,
+          project = FALSE,
+          group = "Prediction",
+          maxBytes = 30 * 1024 * 1024
+        )
+  
+      climate_map <- add_climate_baseline_legend(
+        climate_map,
+        lyr,
+        0.65
       )
+  
+      climate_map |>
+        addLayersControl(
+          baseGroups = app_basemap_groups,
+          overlayGroups = "Prediction",
+          options = layersControlOptions(collapsed = FALSE)
+        ) |>
+        fitBounds(
+          lng1 = uk_bounds$xmin,
+          lat1 = uk_bounds$ymin,
+          lng2 = uk_bounds$xmax,
+          lat2 = uk_bounds$ymax
+        )
+    })
   })
 
   display_climate_layer <- function(lyr, keep_abundance_summary = TRUE) {
@@ -1880,66 +1923,68 @@ server <- function(input, output, session) {
   }, striped = TRUE, bordered = FALSE, spacing = "s")
 
   output$management_map <- renderLeaflet({
-    initial_species <- "BF"
-
-    lyr <- make_management_prediction_layer(
-      species_code = initial_species,
-      climate_period = "current",
-      scenario = "broadleaved_expansion"
-    )
-
-    selected_management_summary(lyr$summary)
-
-    leaflet(
-      options = leafletOptions(
-        minZoom = 5,
-        maxZoom = 12,
-        zoomSnap = 1,
-        preferCanvas = TRUE,
-        maxBounds = list(
-          list(uk_bounds$ymin, uk_bounds$xmin),
-          list(uk_bounds$ymax, uk_bounds$xmax)
-        ),
-        maxBoundsViscosity = 1.0
+    keep_view_when_hidden({
+      initial_species <- "BF"
+  
+      lyr <- make_management_prediction_layer(
+        species_code = initial_species,
+        climate_period = "current",
+        scenario = "broadleaved_expansion"
       )
-    ) |>
-      add_app_basemaps(default = "Satellite") |>
-      addRasterImage(
-        lyr$raster,
-        colors = lyr$palette,
-        layerId = "management_prediction_raster",
-        opacity = 0.65,
-        project = FALSE,
-        group = "Prediction",
-        maxBytes = 30 * 1024 * 1024
-      ) |>
-      addLegend(
-        position = "bottomright",
-        pal = legend_pal_high_first(
-          lyr$palette,
-          c(-lyr$display_limit, lyr$display_limit)
-        ),
-        values = c(-lyr$display_limit, lyr$display_limit),
-        labFormat = legend_labels_high_first(
-          c(-lyr$display_limit, lyr$display_limit)
-        ),
-        title = absolute_change_legend_title(lyr$summary$species_name[[1]]),
-        opacity = 0.65
-      ) |>
-      add_reliability_badge("BF") |>
-      addLayersControl(
-        baseGroups = app_basemap_groups,
-        overlayGroups = "Prediction",
-        options = layersControlOptions(
-          collapsed = FALSE
+  
+      selected_management_summary(lyr$summary)
+  
+      leaflet(
+        options = leafletOptions(
+          minZoom = 5,
+          maxZoom = 12,
+          zoomSnap = 1,
+          preferCanvas = TRUE,
+          maxBounds = list(
+            list(uk_bounds$ymin, uk_bounds$xmin),
+            list(uk_bounds$ymax, uk_bounds$xmax)
+          ),
+          maxBoundsViscosity = 1.0
         )
       ) |>
-      fitBounds(
-        lng1 = uk_bounds$xmin,
-        lat1 = uk_bounds$ymin,
-        lng2 = uk_bounds$xmax,
-        lat2 = uk_bounds$ymax
-      )
+        add_app_basemaps(default = "Satellite") |>
+        addRasterImage(
+          lyr$raster,
+          colors = lyr$palette,
+          layerId = "management_prediction_raster",
+          opacity = 0.65,
+          project = FALSE,
+          group = "Prediction",
+          maxBytes = 30 * 1024 * 1024
+        ) |>
+        addLegend(
+          position = "bottomright",
+          pal = legend_pal_high_first(
+            lyr$palette,
+            c(-lyr$display_limit, lyr$display_limit)
+          ),
+          values = c(-lyr$display_limit, lyr$display_limit),
+          labFormat = legend_labels_high_first(
+            c(-lyr$display_limit, lyr$display_limit)
+          ),
+          title = absolute_change_legend_title(lyr$summary$species_name[[1]]),
+          opacity = 0.65
+        ) |>
+        add_reliability_badge("BF") |>
+        addLayersControl(
+          baseGroups = app_basemap_groups,
+          overlayGroups = "Prediction",
+          options = layersControlOptions(
+            collapsed = FALSE
+          )
+        ) |>
+        fitBounds(
+          lng1 = uk_bounds$xmin,
+          lat1 = uk_bounds$ymin,
+          lng2 = uk_bounds$xmax,
+          lat2 = uk_bounds$ymax
+        )
+    })
   })
 
   observeEvent(input$run_management_scenario, {
@@ -2122,7 +2167,7 @@ server <- function(input, output, session) {
         ),
         easyClose = FALSE,
         footer = tagList(
-          modalButton("Back to map"),
+          actionButton("cancel_aoi", "Back to map"),
           actionButton(
             "save_aoi",
             "Save area",
@@ -2203,39 +2248,26 @@ server <- function(input, output, session) {
   }
 
   output$aoi_map <- renderLeaflet({
-    leaflet(
-      options = leafletOptions(
-        minZoom = 5,
-        maxZoom = 18
-      )
-    ) |>
-      add_app_basemaps(default = "Satellite") |>
-      leaflet.extras::addDrawToolbar(
-        targetGroup = "Drawn area",
-        polylineOptions = FALSE,
-        markerOptions = FALSE,
-        circleOptions = FALSE,
-        circleMarkerOptions = FALSE,
-        rectangleOptions = FALSE,
-        polygonOptions = drawPolygonOptions(
-          showArea = TRUE,
-          metric = TRUE
-        ),
-        editOptions = editToolbarOptions(
-          selectedPathOptions = selectedPathOptions()
-        ),
-        singleFeature = TRUE
+    keep_view_when_hidden({
+      leaflet(
+        options = leafletOptions(
+          minZoom = 5,
+          maxZoom = 18
+        )
       ) |>
-      addLayersControl(
-        baseGroups = app_basemap_groups,
-        options = layersControlOptions(collapsed = TRUE)
-      ) |>
-      fitBounds(
-        lng1 = uk_bounds$xmin,
-        lat1 = uk_bounds$ymin,
-        lng2 = uk_bounds$xmax,
-        lat2 = uk_bounds$ymax
-      )
+        add_app_basemaps(default = "Satellite") |>
+        add_aoi_draw_toolbar() |>
+        addLayersControl(
+          baseGroups = app_basemap_groups,
+          options = layersControlOptions(collapsed = TRUE)
+        ) |>
+        fitBounds(
+          lng1 = uk_bounds$xmin,
+          lat1 = uk_bounds$ymin,
+          lng2 = uk_bounds$xmax,
+          lat2 = uk_bounds$ymax
+        )
+    })
   })
 
   observeEvent(input$aoi_map_draw_new_feature, {
@@ -2243,15 +2275,106 @@ server <- function(input, output, session) {
     show_aoi_name_dialog()
   })
 
-  observeEvent(input$aoi_map_draw_edited_features, {
-    edited <- input$aoi_map_draw_edited_features
+  # Remove the drawn shape; saved areas are shown by their own layer.
+  reset_aoi_drawing <- function() {
+    leafletProxy("aoi_map", session) |>
+      leaflet.extras::removeDrawToolbar(clearFeatures = TRUE) |>
+      add_aoi_draw_toolbar()
+  }
 
-    if (
-      !is.null(edited$features) &&
-        length(edited$features) > 0
-    ) {
-      pending_aoi_feature(edited$features[[1]])
+  observeEvent(input$cancel_aoi, {
+    pending_aoi_feature(NULL)
+    reset_aoi_drawing()
+    removeModal()
+  })
+
+  output$aoi_download_ui <- renderUI({
+    if (length(saved_aoi_areas()) == 0) return(NULL)
+    downloadButton(
+      "download_areas",
+      "Save areas to my computer",
+      class = "btn-secondary btn-sm"
+    )
+  })
+
+  output$download_areas <- downloadHandler(
+    filename = function() {
+      paste0("saved_areas_", format(Sys.Date(), "%Y%m%d"), ".geojson")
+    },
+    content = function(file) {
+      areas <- saved_areas_sf()
+      req(areas)
+      out <- sf::st_sf(
+        name = areas$.aoi_name,
+        geometry = sf::st_geometry(areas)
+      )
+      sf::st_write(out, file, driver = "GeoJSON", quiet = TRUE)
     }
+  )
+
+  observeEvent(input$upload_areas, {
+    loaded <- tryCatch(
+      {
+        if (input$upload_areas$size > 5 * 1024^2) {
+          stop("The file is larger than 5 MB.")
+        }
+        read_saved_areas_file(input$upload_areas$datapath)
+      },
+      error = function(error) {
+        showNotification(
+          paste("Areas not loaded.", conditionMessage(error)),
+          type = "error",
+          duration = 10
+        )
+        NULL
+      }
+    )
+    req(loaded)
+
+    areas <- saved_aoi_areas()
+    id <- next_aoi_id()
+    for (item in loaded) {
+      taken <- tolower(vapply(areas, function(x) x$name, character(1)))
+      name <- item$name
+      n <- 1L
+      while (tolower(name) %in% taken) {
+        n <- n + 1L
+        name <- paste0(item$name, " (", n, ")")
+      }
+      id <- id + 1L
+      areas <- c(areas, list(list(
+        id = paste0("aoi_", id),
+        name = name,
+        polygon = item$polygon
+      )))
+    }
+
+    union_km2 <- as.numeric(sf::st_area(sf::st_union(do.call(c, lapply(
+      areas,
+      function(x) sf::st_geometry(sf::st_transform(x$polygon, 27700))
+    ))))) / 1000000
+
+    if (union_km2 > max_user_polygon_area_km2) {
+      showNotification(
+        paste0(
+          "Areas not loaded. The combined saved area would be over the ",
+          max_user_polygon_area_km2, " km² limit."
+        ),
+        type = "error",
+        duration = 10
+      )
+      return()
+    }
+
+    next_aoi_id(id)
+    saved_aoi_areas(areas)
+    aoi_results_numeric(NULL)
+    aoi_wader_class_summary(NULL)
+    redraw_saved_aoi_areas()
+    showNotification(
+      paste(length(loaded), if (length(loaded) == 1) "area" else "areas", "loaded."),
+      type = "message"
+    )
   })
 
   observeEvent(input$save_aoi, {
@@ -2342,6 +2465,7 @@ server <- function(input, output, session) {
     aoi_results_numeric(NULL)
     aoi_wader_class_summary(NULL)
     redraw_saved_aoi_areas()
+    reset_aoi_drawing()
     updateTextInput(
       session,
       "aoi_name",
@@ -3012,60 +3136,62 @@ server <- function(input, output, session) {
   # ----------------------------
 
   output$tow_map <- renderLeaflet({
-    initial_species <- "BF"
-    initial_scenario <- "current__uniform_plus_5pct"
-    lyr <- make_tow_prediction_layer(initial_species, initial_scenario)
-
-    leaflet(
-      options = leafletOptions(
-        minZoom = 5,
-        maxZoom = 12,
-        zoomSnap = 1,
-        preferCanvas = TRUE,
-        maxBounds = list(
-          list(england_bounds$ymin, england_bounds$xmin),
-          list(england_bounds$ymax, england_bounds$xmax)
-        ),
-        maxBoundsViscosity = 1.0
-      )
-    ) |>
-      add_app_basemaps(default = "Satellite") |>
-      addRasterImage(
-        lyr$raster,
-        colors = lyr$palette,
-        layerId = "tow_prediction_raster",
-        opacity = 0.65,
-        project = FALSE,
-        group = "Prediction",
-        maxBytes = 30 * 1024 * 1024
+    keep_view_when_hidden({
+      initial_species <- "BF"
+      initial_scenario <- "current__uniform_plus_5pct"
+      lyr <- make_tow_prediction_layer(initial_species, initial_scenario)
+  
+      leaflet(
+        options = leafletOptions(
+          minZoom = 5,
+          maxZoom = 12,
+          zoomSnap = 1,
+          preferCanvas = TRUE,
+          maxBounds = list(
+            list(england_bounds$ymin, england_bounds$xmin),
+            list(england_bounds$ymax, england_bounds$xmax)
+          ),
+          maxBoundsViscosity = 1.0
+        )
       ) |>
-      addLegend(
-        position = "bottomright",
-        pal = legend_pal_high_first(
-          lyr$palette,
-          c(-lyr$display_limit, lyr$display_limit)
-        ),
-        values = c(-lyr$display_limit, lyr$display_limit),
-        labFormat = legend_labels_high_first(
-          c(-lyr$display_limit, lyr$display_limit)
-        ),
-        title = htmltools::htmlEscape(
-          absolute_change_legend_title(lyr$summary$species_name[[1]])
-        ),
-        opacity = 0.65
-      ) |>
-      add_reliability_badge("BF") |>
-      addLayersControl(
-        baseGroups = app_basemap_groups,
-        overlayGroups = c("Prediction"),
-        options = layersControlOptions(collapsed = FALSE)
-      ) |>
-      fitBounds(
-        lng1 = england_bounds$xmin,
-        lat1 = england_bounds$ymin,
-        lng2 = england_bounds$xmax,
-        lat2 = england_bounds$ymax
-      )
+        add_app_basemaps(default = "Satellite") |>
+        addRasterImage(
+          lyr$raster,
+          colors = lyr$palette,
+          layerId = "tow_prediction_raster",
+          opacity = 0.65,
+          project = FALSE,
+          group = "Prediction",
+          maxBytes = 30 * 1024 * 1024
+        ) |>
+        addLegend(
+          position = "bottomright",
+          pal = legend_pal_high_first(
+            lyr$palette,
+            c(-lyr$display_limit, lyr$display_limit)
+          ),
+          values = c(-lyr$display_limit, lyr$display_limit),
+          labFormat = legend_labels_high_first(
+            c(-lyr$display_limit, lyr$display_limit)
+          ),
+          title = htmltools::htmlEscape(
+            absolute_change_legend_title(lyr$summary$species_name[[1]])
+          ),
+          opacity = 0.65
+        ) |>
+        add_reliability_badge("BF") |>
+        addLayersControl(
+          baseGroups = app_basemap_groups,
+          overlayGroups = c("Prediction"),
+          options = layersControlOptions(collapsed = FALSE)
+        ) |>
+        fitBounds(
+          lng1 = england_bounds$xmin,
+          lat1 = england_bounds$ymin,
+          lng2 = england_bounds$xmax,
+          lat2 = england_bounds$ymax
+        )
+    })
   })
 
   selected_tow_summary <- reactiveVal(
@@ -3195,81 +3321,83 @@ server <- function(input, output, session) {
   # comparisons are calculated only when the button is pressed, matching the
   # User polygon workflow.
   output$lnrs_map <- renderLeaflet({
-    map_data <- lnrs_sf |>
-      mutate(
-        .lnrs_click_popup = paste0(
-          "<div style='min-width: 220px;'>",
-          "<strong>", htmltools::htmlEscape(.lnrs_name), "</strong>",
-          "<br>Framework: ", htmltools::htmlEscape(.area_framework),
-          "<br>Area: ", fmt_popup_num(.lnrs_area_km2, 1), " km²",
-          "</div>"
+    keep_view_when_hidden({
+      map_data <- lnrs_sf |>
+        mutate(
+          .lnrs_click_popup = paste0(
+            "<div style='min-width: 220px;'>",
+            "<strong>", htmltools::htmlEscape(.lnrs_name), "</strong>",
+            "<br>Framework: ", htmltools::htmlEscape(.area_framework),
+            "<br>Area: ", fmt_popup_num(.lnrs_area_km2, 1), " km²",
+            "</div>"
+          )
         )
-      )
-
-    leaflet(
-      options = leafletOptions(
-        minZoom = 5,
-        maxZoom = 12,
-        zoomSnap = 1,
-        preferCanvas = TRUE,
-        maxBounds = list(
-          list(uk_bounds$ymin, uk_bounds$xmin),
-          list(uk_bounds$ymax, uk_bounds$xmax)
-        ),
-        maxBoundsViscosity = 1.0
-      )
-    ) |>
-      add_app_basemaps(default = "Satellite") |>
-      addPolygons(
-        data = map_data[map_data$.area_framework == "Country", ],
-        fill = FALSE,
-        color = area_framework_colour_lookup[["Country"]],
-        weight = 2.5,
-        opacity = 0.9,
-        dashArray = "8 6",
-        smoothFactor = 0.5,
-        group = "Strategic areas",
-        popup = ~.lnrs_click_popup,
-        label = ~paste0(.lnrs_name, " (whole country)"),
-        layerId = ~.lnrs_id
-      ) |>
-      addPolygons(
-        data = map_data[map_data$.area_framework != "Country", ],
-        fillColor = ~area_framework_palette(.area_framework),
-        fillOpacity = lnrs_fill_opacity,
-        color = "#f2f6fa",
-        weight = 1,
-        opacity = 0.9,
-        smoothFactor = 0.5,
-        group = "Strategic areas",
-        popup = ~.lnrs_click_popup,
-        label = ~.lnrs_name,
-        layerId = ~.lnrs_id,
-        highlightOptions = highlightOptions(
-          weight = 3,
-          color = "#ffffff",
-          fillOpacity = min(lnrs_fill_opacity + 0.15, 0.9),
-          bringToFront = TRUE
+  
+      leaflet(
+        options = leafletOptions(
+          minZoom = 5,
+          maxZoom = 12,
+          zoomSnap = 1,
+          preferCanvas = TRUE,
+          maxBounds = list(
+            list(uk_bounds$ymin, uk_bounds$xmin),
+            list(uk_bounds$ymax, uk_bounds$xmax)
+          ),
+          maxBoundsViscosity = 1.0
         )
       ) |>
-      addLegend(
-        position = "bottomright",
-        pal = area_framework_palette,
-        values = map_data$.area_framework,
-        title = "Area framework",
-        opacity = lnrs_fill_opacity
-      ) |>
-      addLayersControl(
-        baseGroups = app_basemap_groups,
-        overlayGroups = "Strategic areas",
-        options = layersControlOptions(collapsed = FALSE)
-      ) |>
-      fitBounds(
-        lng1 = uk_bounds$xmin,
-        lat1 = uk_bounds$ymin,
-        lng2 = uk_bounds$xmax,
-        lat2 = uk_bounds$ymax
-      )
+        add_app_basemaps(default = "Satellite") |>
+        addPolygons(
+          data = map_data[map_data$.area_framework == "Country", ],
+          fill = FALSE,
+          color = area_framework_colour_lookup[["Country"]],
+          weight = 2.5,
+          opacity = 0.9,
+          dashArray = "8 6",
+          smoothFactor = 0.5,
+          group = "Strategic areas",
+          popup = ~.lnrs_click_popup,
+          label = ~paste0(.lnrs_name, " (whole country)"),
+          layerId = ~.lnrs_id
+        ) |>
+        addPolygons(
+          data = map_data[map_data$.area_framework != "Country", ],
+          fillColor = ~area_framework_palette(.area_framework),
+          fillOpacity = lnrs_fill_opacity,
+          color = "#f2f6fa",
+          weight = 1,
+          opacity = 0.9,
+          smoothFactor = 0.5,
+          group = "Strategic areas",
+          popup = ~.lnrs_click_popup,
+          label = ~.lnrs_name,
+          layerId = ~.lnrs_id,
+          highlightOptions = highlightOptions(
+            weight = 3,
+            color = "#ffffff",
+            fillOpacity = min(lnrs_fill_opacity + 0.15, 0.9),
+            bringToFront = TRUE
+          )
+        ) |>
+        addLegend(
+          position = "bottomright",
+          pal = area_framework_palette,
+          values = map_data$.area_framework,
+          title = "Area framework",
+          opacity = lnrs_fill_opacity
+        ) |>
+        addLayersControl(
+          baseGroups = app_basemap_groups,
+          overlayGroups = "Strategic areas",
+          options = layersControlOptions(collapsed = FALSE)
+        ) |>
+        fitBounds(
+          lng1 = uk_bounds$xmin,
+          lat1 = uk_bounds$ymin,
+          lng2 = uk_bounds$xmax,
+          lat2 = uk_bounds$ymax
+        )
+    })
   })
 
   # Build the map even while its tab is hidden. Without this, Shiny can suspend
@@ -3335,6 +3463,17 @@ server <- function(input, output, session) {
     }
 
     if (!prediction_selections_complete(strategic_selections)) {
+      return()
+    }
+
+    if (
+      identical(input$strategic_area_type, "tow") &&
+        !tow_available_for_area(id)
+    ) {
+      showNotification(
+        "Trees outside woodland scenarios are available for areas in England only.",
+        type = "warning"
+      )
       return()
     }
 
