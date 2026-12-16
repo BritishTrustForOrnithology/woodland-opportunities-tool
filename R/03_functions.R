@@ -460,25 +460,25 @@ make_management_prediction_layer <- function(
   )
 }
 
-# Spatial cross-validation results for the final species models (manuscript
+# Random five-fold cross-validation results for the final species models (manuscript
 # Table 2). The reliability bands are a plain-language reading of the rank
 # correlation between observed and predicted abundance in withheld regions.
 model_cv_performance <- tibble::tribble(
   ~species, ~young_low_canopy, ~patch_size, ~canopy_roughness, ~cv_r2, ~cv_spearman,
-  "BF", TRUE, TRUE, TRUE, 0.07, 0.36,
-  "GW", TRUE, TRUE, TRUE, 0.09, 0.36,
-  "MT", TRUE, TRUE, FALSE, 0.10, 0.33,
-  "RT", TRUE, TRUE, TRUE, 0.20, 0.38,
-  "ST", TRUE, TRUE, TRUE, 0.16, 0.47,
-  "SF", TRUE, TRUE, TRUE, 0.06, 0.25,
+  "BF", TRUE, TRUE, TRUE, 0.08, 0.37,
+  "GW", TRUE, TRUE, TRUE, 0.11, 0.37,
+  "MT", TRUE, TRUE, FALSE, 0.12, 0.34,
+  "RT", TRUE, TRUE, TRUE, 0.25, 0.40,
+  "ST", TRUE, TRUE, TRUE, 0.17, 0.48,
+  "SF", TRUE, TRUE, TRUE, 0.06, 0.26,
   "TP", TRUE, TRUE, TRUE, 0.12, 0.37,
-  "WW", TRUE, TRUE, TRUE, 0.25, 0.64,
-  "WO", TRUE, TRUE, TRUE, 0.01, 0.22
+  "WW", TRUE, TRUE, TRUE, 0.28, 0.65,
+  "WO", TRUE, TRUE, TRUE, 0.08, 0.22
 ) |>
   mutate(
     reliability = case_when(
       cv_spearman >= 0.5 ~ "Higher",
-      cv_spearman >= 0.35 ~ "Moderate",
+      cv_spearman >= 0.3 ~ "Moderate",
       TRUE ~ "Lower"
     )
   )
@@ -492,13 +492,40 @@ model_diagnostics_display <- function() {
   )
   data.frame(
     Species = names_by_code[model_cv_performance$species],
-    `CV R²` = formatC(model_cv_performance$cv_r2, format = "f", digits = 2),
-    `CV Spearman ρ` = formatC(
+    `Variation explained (R²)` = formatC(
+      model_cv_performance$cv_r2, format = "f", digits = 2
+    ),
+    `Rank correlation` = formatC(
       model_cv_performance$cv_spearman, format = "f", digits = 2
     ),
     `Reliability rating` = sub(
       "Model reliability: ", "",
       vapply(model_cv_performance$species, reliability_badge, character(1)),
+      fixed = TRUE
+    ),
+    check.names = FALSE,
+    stringsAsFactors = FALSE
+  )
+}
+
+# Diagnostics for the England models behind the trees outside woodland maps
+# (manuscript Table 5, models with the predictor).
+tow_diagnostics_display <- function() {
+  scores <- tibble::tribble(
+    ~species, ~name, ~r2, ~rho,
+    "BF", "Bullfinch", 0.06, 0.31,
+    "RT", "Redstart", 0.15, 0.37,
+    "ST", "Song Thrush", 0.14, 0.38,
+    "TP", "Tree Pipit", 0.03, 0.30
+  )
+  number <- function(x) formatC(x, format = "f", digits = 2)
+  data.frame(
+    Species = scores$name,
+    `Variation explained (R²)` = number(scores$r2),
+    `Rank correlation` = number(scores$rho),
+    `Reliability rating` = sub(
+      "Model reliability: ", "",
+      vapply(scores$species, reliability_badge, character(1), tow = TRUE),
       fixed = TRUE
     ),
     check.names = FALSE,
@@ -534,10 +561,18 @@ reliability_badge_colours <- c(
   Higher = "#2e7d32", Moderate = "#b26a00", Lower = "#8a3b3b", Mixed = "#5f6b76"
 )
 
-# Small coloured pill (HTML string) giving the model's spatial cross-validation
+# Small coloured pill (HTML string) giving the model's cross-validation
 # reliability; "Mixed" for the grouped indices.
-model_reliability_level <- function(species_code) {
-  level <- if (species_code %in% names(woodland_index_species_members)) {
+# Trees outside woodland maps come from separate England models, so they carry
+# their own ratings (manuscript Table 5; same bands on Spearman's rho).
+tow_model_reliability <- c(
+  BF = "Moderate", RT = "Moderate", ST = "Moderate", TP = "Moderate"
+)
+
+model_reliability_level <- function(species_code, tow = FALSE) {
+  level <- if (tow) {
+    unname(tow_model_reliability[species_code[species_code %in% names(tow_model_reliability)]])
+  } else if (species_code %in% names(woodland_index_species_members)) {
     "Mixed"
   } else {
     model_cv_performance$reliability[model_cv_performance$species == species_code]
@@ -545,8 +580,8 @@ model_reliability_level <- function(species_code) {
   if (length(level) != 1) NA_character_ else level
 }
 
-reliability_badge <- function(species_code, warn = FALSE) {
-  level <- model_reliability_level(species_code)
+reliability_badge <- function(species_code, warn = FALSE, tow = FALSE) {
+  level <- model_reliability_level(species_code, tow)
   if (is.na(level)) return("")
 
   paste0(
@@ -560,9 +595,9 @@ reliability_badge <- function(species_code, warn = FALSE) {
 
 # Adds the reliability pill as its own control in the bottom-left corner,
 # away from the legend. Does nothing when there is no species code.
-add_reliability_badge <- function(map, species_code) {
+add_reliability_badge <- function(map, species_code, tow = FALSE) {
   if (is.null(species_code) || length(species_code) != 1) return(map)
-  badge <- reliability_badge(species_code, warn = TRUE)
+  badge <- reliability_badge(species_code, warn = TRUE, tow = tow)
   if (!nzchar(badge)) return(map)
   leaflet::addControl(
     map,
@@ -572,7 +607,15 @@ add_reliability_badge <- function(map, species_code) {
   )
 }
 
-model_reliability_note <- function(species_code) {
+model_reliability_note <- function(species_code, tow = FALSE) {
+  if (tow) {
+    return(tags$p(
+      class = "form-text",
+      style = "font-size:0.95rem;",
+      HTML(reliability_badge(species_code, tow = TRUE)),
+      " Rating for the England model used on this map."
+    ))
+  }
   if (species_code %in% names(woodland_index_species_members)) {
     members <- woodland_index_species_members[[species_code]]
     lower <- model_cv_performance |>
@@ -583,7 +626,7 @@ model_reliability_note <- function(species_code) {
       class = "form-text",
       HTML(reliability_badge(species_code)), " This index combines ",
       length(members), " species whose models differ ",
-      "in how well they predict new regions.",
+      "in how well they predict unsurveyed places.",
       if (length(lower) > 0) {
         paste0(
           " ", paste(species_name_lookup[lower], collapse = ", "),
@@ -1531,7 +1574,12 @@ prepare_results_workbook <- function(results, wader_summary,
     `Scenario type` = results$scenario_type,
     `Species or index` = results$species_name,
     `Model reliability rating` = vapply(
-      results$species, model_reliability_level, character(1)
+      seq_len(nrow(results)),
+      function(i) model_reliability_level(
+        results$species[[i]],
+        tow = results$scenario_type[[i]] == "Trees outside woodland"
+      ),
+      character(1)
     ),
     `Climate period` = results$climate_label,
     Scenario = results$scenario_label,
@@ -1581,7 +1629,7 @@ prepare_results_workbook <- function(results, wader_summary,
       "Interpretation"
     ),
     Description = c(
-      "Woodland Opportunities, https://bto-scotland.shinyapps.io/Woodland-opportunities/",
+      "Woodland Opportunities, https://woodland-opportunities.data.bto.org/",
       format(Sys.Date(), "%d %B %Y"),
       "One row per area, species or index, climate period and scenario.",
       "One row per area: size, number of tetrads, climate novelty and the share of the mapped area in each wader class.",
@@ -1589,10 +1637,11 @@ prepare_results_workbook <- function(results, wader_summary,
       "Predicted relative abundance index for the area under the baseline for the same climate period.",
       "Predicted change in the area's abundance index under the scenario, relative to the baseline for the same climate period.",
       paste0(
-        "Plain-language reading of the species model's spatial cross-validation ",
-        "(Spearman rank correlation): Higher (0.50 or more), Moderate (0.35 to ",
-        "0.49) or Lower (below 0.35). Mixed for the grouped indices, which ",
-        "combine species with different ratings. See the Uncertainty tab."
+        "Plain-language reading of the species model's cross-validation ",
+        "(rank correlation): Higher (0.50 or more), Moderate (0.30 to ",
+        "0.49) or Lower (below 0.30). Mixed for the grouped indices, which ",
+        "combine species with different ratings. See the Uncertainty tab. ",
+        "Trees outside woodland rows use the ratings of the England models."
       ),
       paste0(
         "Share of the area's tetrads whose projected 2061-2080 March-July ",
@@ -1623,19 +1672,43 @@ prepare_results_workbook <- function(results, wader_summary,
 
 # Leaflet holds back the layers of a map drawn while its tab is hidden until it
 # is told the map has a size, and that signal can be missed, leaving the map
-# blank. Watch each map and send the signal once it is on screen.
+# blank. Watch each map and send the signal once it is on screen. Resizing a
+# hidden map also shifts its centre each time it comes back, so remember the
+# view while the map is visible and restore it on return.
 keep_view_when_hidden <- function(map) {
   htmlwidgets::onRender(map, "
     function(el, x) {
       var map = this;
+      var view = null;
+      var wasHidden = false;
+      var visible = function() {
+        return el.offsetWidth > 10 && el.offsetHeight > 10;
+      };
+      var remember = function() {
+        if (!wasHidden && visible() && map._loaded) {
+          view = {centre: map.getCenter(), zoom: map.getZoom()};
+        }
+      };
       if (el.mapObserver) el.mapObserver.disconnect();
+      if (el.mapRemember) map.off('moveend', el.mapRemember);
+      el.mapRemember = remember;
+      map.on('moveend', remember);
+      remember();
       el.mapObserver = new ResizeObserver(function() {
-        if (el.offsetWidth <= 10 || el.offsetHeight <= 10) return;
+        if (!visible()) {
+          wasHidden = true;
+          return;
+        }
         map.invalidateSize({animate: false, pan: false});
         if (map.leafletr && map.leafletr.pendingRenderData) {
           var widget = HTMLWidgets.find('#' + el.id);
           if (widget) widget.resize(el.offsetWidth, el.offsetHeight);
         }
+        if (wasHidden && view) {
+          map.setView(view.centre, view.zoom, {animate: false});
+        }
+        wasHidden = false;
+        remember();
       });
       el.mapObserver.observe(el);
     }

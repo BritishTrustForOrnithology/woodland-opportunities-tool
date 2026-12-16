@@ -6,7 +6,7 @@ The scenarios are consistent hypothetical tests. They do not show where planting
 
 Developed at the British Trust for Ornithology (BTO).
 
-**Live app:** https://bto-scotland.shinyapps.io/Woodland-opportunities/
+**Live app:** https://woodland-opportunities.data.bto.org/
 
 ## Run it locally
 

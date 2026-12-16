@@ -2703,7 +2703,7 @@
   },
   "files": {
     "app.R": {
-      "checksum": "fbb5b2e3c8b4ef5c9e1f127c1d32d04b"
+      "checksum": "e3d65b92d7e12a634e72b889407ab0ec"
     },
     "data/case_studies/case_studies.rds": {
       "checksum": "836d02de1db4eb577cafb8daec0eccc7"
@@ -3213,13 +3213,13 @@
       "checksum": "3068be4463b387a63d57837be48e60fb"
     },
     "R/01_setup_data.R": {
-      "checksum": "6f5cccfbc20c435c9dee275846f67b6a"
+      "checksum": "f56977ad08520ec9367132e4c409bd6d"
     },
     "R/02_theme.R": {
       "checksum": "8ca3217fee37904544c93627616b34e0"
     },
     "R/03_functions.R": {
-      "checksum": "203682d163adbbe2a74504a5a7129892"
+      "checksum": "0b06a23291cdc3a4016f7ff35a118aed"
     },
     "R/04_case_study_plots.R": {
       "checksum": "d2dbf8f64fba3e122dce6a66b2fdb217"

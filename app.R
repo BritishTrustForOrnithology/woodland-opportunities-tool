@@ -313,7 +313,7 @@ ui <- fluidPage(
                 "and early-stage exploration of the potential consequences of ",
                 "woodland creation and tree planting. It provides predictions of ",
                 "how nine declining woodland bird species could respond to ",
-                "woodland expansion and, for six of these species, increased ",
+                "woodland expansion and, for four of these species, increased ",
                 "tree cover outside woodland. The climate and woodland-expansion ",
                 "predictions can also be viewed as three grouped indices (the ",
                 "declining woodland bird index, the shrub-favouring bird index ",
@@ -614,9 +614,8 @@ ui <- fluidPage(
           tags$p(
             "Trees outside woodland include small groups, hedgerows and scattered ",
             "or isolated trees outside areas of woodland. These scenarios are shown ",
-            "for the six focal species whose selected models included trees outside ",
-            "woodland: Bullfinch, Redstart, Mistle Thrush, Song Thrush, Willow ",
-            "Warbler and Tree Pipit."
+            "for the four focal species whose selected models included trees outside ",
+            "woodland: Bullfinch, Redstart, Song Thrush and Tree Pipit."
           ),
           tags$ul(
             tags$li(
@@ -1149,10 +1148,10 @@ ui <- fluidPage(
       ),
       tags$p(
         tags$strong(.noWS = "outside", "Model diagnostics. "),
-        "Each species model was tested by spatial cross-validation: the model ",
-        "was refitted without one block of land (50 × 50 km) and used to ",
-        "predict that block. The diagnostics table summarises how well each model ",
-        "predicts in places it has not seen."
+        "Each species model was tested by five-fold cross-validation: the ",
+        "surveyed tetrads were split at random into five groups, and each group ",
+        "was predicted by a model fitted to the other four. This tests how well ",
+        "the model predicts places that were not surveyed."
       ),
       include_woodland_indices = FALSE,
       include_limitations = FALSE
@@ -1165,21 +1164,25 @@ ui <- fluidPage(
       card(
         card_header(tags$strong(.noWS = "outside", "Model diagnostics")),
         card_body(
+          tags$h6("Great Britain models (climate and woodland expansion maps)"),
           tableOutput("uncertainty_diagnostics_table"),
+          tags$h6("England models (trees outside woodland maps)"),
+          tableOutput("uncertainty_tow_diagnostics_table"),
           tags$p(
             class = "form-text",
-            "Each model was tested on blocks of land it had not seen. ",
-            "CV R² is the share of the variation in abundance between places ",
-            "that the model explains (higher is better). Spearman ρ shows ",
-            "how well the model ranks places from low to high abundance (1 is ",
-            "a perfect match). The reliability rating is based on Spearman ρ: ",
-            "higher (0.50 or more), moderate (0.35–0.49) or lower (below ",
-            "0.35). The grouped woodland bird indices are rated mixed ",
+            "Variation explained (R²) is the share of the differences in ",
+            "abundance between places that the model accounts for (higher is ",
+            "better). Rank correlation (Spearman's) shows how well the model ",
+            "puts places in order from few birds to many: 1 is a perfect match ",
+            "and 0 is no better than chance. The reliability rating is based on ",
+            "the rank correlation: higher (0.50 or more), moderate (0.30–0.49) ",
+            "or lower (below ",
+            "0.30). The grouped woodland bird indices are rated mixed ",
             "because they combine species with different ratings."
           )
         )
       ),
-      col_widths = c(6, 6)
+      col_widths = breakpoints(sm = c(12, 12), lg = c(6, 6))
     )
   ),
 
@@ -1248,7 +1251,7 @@ ui <- fluidPage(
                 tags$li(
                   "Check the ", tags$strong(.noWS = "outside", "Limitations"), " panel on the map tabs before ",
                   "drawing conclusions. Willow Warbler is the best-performing ",
-                  "species in the spatial validation, but the maps are still ",
+                  "species in the model validation, but the maps are still ",
                   "exploratory."
                 )
               )
@@ -1483,6 +1486,11 @@ server <- function(input, output, session) {
 
   output$uncertainty_diagnostics_table <- renderTable({
     model_diagnostics_display()
+  }, align = "l", striped = TRUE, spacing = "s",
+  sanitize.text.function = identity)
+
+  output$uncertainty_tow_diagnostics_table <- renderTable({
+    tow_diagnostics_display()
   }, align = "l", striped = TRUE, spacing = "s",
   sanitize.text.function = identity)
 
@@ -3171,7 +3179,7 @@ server <- function(input, output, session) {
           ),
           opacity = 0.65
         ) |>
-        add_reliability_badge("BF") |>
+        add_reliability_badge("BF", tow = TRUE) |>
         addLayersControl(
           baseGroups = app_basemap_groups,
           overlayGroups = c("Prediction"),
@@ -3239,7 +3247,7 @@ server <- function(input, output, session) {
           ),
         opacity = input$tow_opacity
       ) |>
-      add_reliability_badge(input$tow_species) |>
+      add_reliability_badge(input$tow_species, tow = TRUE) |>
       addLayersControl(
         baseGroups = app_basemap_groups,
         overlayGroups = c("Prediction"),
@@ -3249,7 +3257,7 @@ server <- function(input, output, session) {
 
   output$tow_reliability_note <- renderUI({
     req(input$tow_species)
-    model_reliability_note(input$tow_species)
+    model_reliability_note(input$tow_species, tow = TRUE)
   })
 
   output$tow_summary_table <- renderTable(

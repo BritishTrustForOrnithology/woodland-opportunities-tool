@@ -631,9 +631,9 @@ tow_baseline_scenario_ids <- tow_scenario_register$scenario_id[
   tow_scenario_register$intervention_id == "no_TOW_change"
 ]
 
-# Only these six focal species have selected models that include a Trees
-# Outside Woodland term.
-tow_supported_species <- c("BF", "MT", "RT", "ST", "TP", "WW")
+# Only these four focal species are shown for Trees Outside Woodland. They
+# were selected using random five-fold cross-validation (manuscript 2.4).
+tow_supported_species <- c("BF", "RT", "ST", "TP")
 
 tow_register_rows <- function(scenario_id) {
   rows <- match(scenario_id, tow_scenario_register$scenario_id)
