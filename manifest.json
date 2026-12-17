@@ -2715,7 +2715,7 @@
       "checksum": "c50475f115118fdd1d9a5cdc9e08e4ed"
     },
     "data/lookups/tow_raster_lookup.rds": {
-      "checksum": "928e2ac11ab50739b94eacd13a263b15"
+      "checksum": "877f7e0d2721489f32bb14965d7d1708"
     },
     "data/lookups/wader_comparison_lookup.rds": {
       "checksum": "b362300a80ae3a937e334fcd78ebee7b"
@@ -2739,10 +2739,10 @@
       "checksum": "22afee48584fbd0a627968e6f8a7694a"
     },
     "data/rasters/tow/baseline/RT_current.tif": {
-      "checksum": "38a97802821a4be62025520595cb70b0"
+      "checksum": "e293002ba986c3bf1e1a29b1220a71bb"
     },
     "data/rasters/tow/baseline/RT_future.tif": {
-      "checksum": "6b3e2e08e7bb8f45dbc44d42a2cd6fcc"
+      "checksum": "a1b738d5cbfb454e7341cb3f6322349b"
     },
     "data/rasters/tow/baseline/ST_current.tif": {
       "checksum": "ece6e426032e47a842c93e3d9601be3f"
@@ -2787,16 +2787,16 @@
       "checksum": "90ef532bcdfc9a404022e27abb62054c"
     },
     "data/rasters/tow/change/RT_current_targeted_expansion.tif": {
-      "checksum": "ab932a595c99344b365d4893d53f7fd5"
+      "checksum": "e244f72104f541966db087550888735c"
     },
     "data/rasters/tow/change/RT_current_widespread_expansion.tif": {
-      "checksum": "f4efabcb96b3eeb7a4f936b20381b05e"
+      "checksum": "999a7c914a2affbef8733d6f6af64edf"
     },
     "data/rasters/tow/change/RT_future_targeted_expansion.tif": {
-      "checksum": "b19e0d8833028497b673735c87c6e897"
+      "checksum": "53ec7c1a418618379cd53b721a4bae8d"
     },
     "data/rasters/tow/change/RT_future_widespread_expansion.tif": {
-      "checksum": "1a0d18cdf9dc811bc69abb1d93a6d5ec"
+      "checksum": "58a61d466c9b5ac27cf854ea4f1d490f"
     },
     "data/rasters/tow/change/ST_current_targeted_expansion.tif": {
       "checksum": "c37cab5a7bfa2be4f171ffe86a3e545a"
@@ -3198,10 +3198,10 @@
       "checksum": "32647b11019c6fd880660a4de3b479ae"
     },
     "data/strategic/country_precomputed.rds": {
-      "checksum": "79cb86faf6e35185bfc43779afb788be"
+      "checksum": "220d68d498e91decceb63c499a86aa09"
     },
     "data/strategic/strategic_area_tow_bird_summary.rds": {
-      "checksum": "062d867e370d18a71412adcea28950ca"
+      "checksum": "9fa7b59c60dd565472f26c6af5fbb81f"
     },
     "data/strategic/strategic_area_tow_habitat_summary.rds": {
       "checksum": "77d0f95ec89295ebbbb596388fa22e9a"
@@ -3219,7 +3219,7 @@
       "checksum": "8ca3217fee37904544c93627616b34e0"
     },
     "R/03_functions.R": {
-      "checksum": "0b06a23291cdc3a4016f7ff35a118aed"
+      "checksum": "89afdcd3c8663da44c3afd383b8631e1"
     },
     "R/04_case_study_plots.R": {
       "checksum": "d2dbf8f64fba3e122dce6a66b2fdb217"
@@ -3240,7 +3240,7 @@
       "checksum": "c5a4dc5ca57527d4ce0e4b4827bb4d02"
     },
     "www/partners/rspb.svg": {
-      "checksum": "7901f78709e11376fea0ccf5f63a1a5a"
+      "checksum": "c97b20e329f0973de07c44ee1d554ade"
     }
   },
   "users": null

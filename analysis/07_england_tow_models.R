@@ -37,18 +37,6 @@ find_england_boundary <- function() {
   candidates[[1]]
 }
 
-# Redstart's England model uses its formula without low-canopy cover and
-# canopy roughness, which were added to the Great Britain model only
-england_formula <- function(species) {
-  formula <- species_formula(species)
-  if (species == "RT") {
-    terms <- attr(stats::terms(formula), "term.labels")
-    formula <- stats::reformulate(
-      terms[!grepl("young_low_canopy_ha|canopy_roughness", terms)], response = "RT")
-  }
-  formula
-}
-
 # Row order before the random split. Rows are grouped into five sets of
 # 50 km blocks; this fixes the order, and so the random folds behind Table 5
 block_order <- function(data) {
@@ -108,7 +96,7 @@ england_data <- england_data[block_order(england_data), ]
 
 splits <- list()
 for (species in species_lookup$species_code) {
-  without_formula <- england_formula(species)
+  without_formula <- species_formula(species)
   with_formula <- update(without_formula, . ~ . + s(tow_cover_pct, k = 6))
   data <- england_data[stats::complete.cases(england_data[, all.vars(with_formula)]), ]
   y <- data[[species]]
@@ -135,7 +123,7 @@ selection <- splits |>
 
 for (i in seq_len(nrow(selection))) {
   species <- selection$species_code[i]
-  with_formula <- update(england_formula(species), . ~ . + s(tow_cover_pct, k = 6))
+  with_formula <- update(species_formula(species), . ~ . + s(tow_cover_pct, k = 6))
   data <- england_data[stats::complete.cases(england_data[, all.vars(with_formula)]), ]
   saveRDS(fit_gam(adapt_formula(with_formula, data), data), selection$selected_TOW_model_path[i])
 }

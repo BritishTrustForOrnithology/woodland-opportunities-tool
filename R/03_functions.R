@@ -514,7 +514,7 @@ tow_diagnostics_display <- function() {
   scores <- tibble::tribble(
     ~species, ~name, ~r2, ~rho,
     "BF", "Bullfinch", 0.06, 0.31,
-    "RT", "Redstart", 0.15, 0.37,
+    "RT", "Redstart", 0.20, 0.37,
     "ST", "Song Thrush", 0.14, 0.38,
     "TP", "Tree Pipit", 0.03, 0.30
   )

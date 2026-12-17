@@ -76,10 +76,7 @@ retained_TOW_species <- c("BF", "RT", "ST", "TP")
 
 selection <- read_csv(selection_path, show_col_types = FALSE) |>
   filter(.data$species_code %in% retained_TOW_species) |>
-  mutate(
-    selected_model_type = "with_TOW",
-    selected_TOW_model_path = .data$model_with_TOW_path
-  ) |>
+  mutate(selected_model_type = "with_TOW") |>
   arrange(match(.data$species_code, retained_TOW_species))
 
 missing_retained_species <- setdiff(
